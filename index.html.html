@@ -1,0 +1,2365 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Financeiro — Setor Elétrico 2025–2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg:#0f1117; --bg2:#1a1d27; --bg3:#22263a; --border:#2e3250;
+    --text:#e8eaf0; --muted:#8891b4; --accent:#4f8ef7;
+    --green:#2ecc71; --red:#e74c3c; --yellow:#f1c40f; --orange:#e67e22;
+    --eq:#4f8ef7; --cpfl:#2ecc71; --engi:#f39c12; --neo:#9b59b6; --light:#e74c3c;
+    --cmig:#16a085; --cple:#e84393;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.5}
+  header{background:var(--bg2);border-bottom:1px solid var(--border);padding:18px 28px;display:flex;align-items:center;justify-content:space-between}
+  header h1{font-size:19px;font-weight:700}
+  header .sub{color:var(--muted);font-size:12px;margin-top:2px}
+  .badge{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:11px;color:var(--muted)}
+  .tabs{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 28px;display:flex;gap:4px}
+  .tab{padding:11px 16px;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted);font-size:13px;font-weight:500;transition:all .15s}
+  .tab:hover{color:var(--text)}.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+  .content{padding:24px 28px;max-width:1500px}
+  .panel{display:none}.panel.active{display:block}
+  /* cards */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin-bottom:22px}
+  .card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px}
+  .card-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  .card-name{font-weight:600;font-size:13px}.card-ticker{color:var(--muted);font-size:11px}
+  .m{margin-top:7px}.ml{color:var(--muted);font-size:11px}.mv{font-size:17px;font-weight:700}
+  .mc{font-size:11px;margin-top:1px}
+  .up{color:var(--green)}.down{color:var(--red)}.neu{color:var(--muted)}
+  /* layout */
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px}
+  .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:20px}
+  .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+  .cb{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:18px}
+  .cb h3{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px}
+  .cb canvas{max-height:220px}
+  /* table */
+  .tw{background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:20px}
+  .tw h3{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;padding:14px 18px 0}
+  table{width:100%;border-collapse:collapse;margin-top:10px}
+  th{padding:9px 14px;text-align:right;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;background:var(--bg3);border-bottom:1px solid var(--border)}
+  th:first-child{text-align:left}
+  td{padding:9px 14px;text-align:right;border-bottom:1px solid rgba(46,50,80,.4);font-size:12.5px}
+  td:first-child{text-align:left;font-weight:500}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:rgba(79,142,247,.04)}
+  .cc{display:flex;align-items:center;gap:7px}
+  .cu{color:var(--green);font-size:11px}.cd{color:var(--red);font-size:11px}.cn{color:var(--muted);font-size:11px}
+  .na{color:var(--muted);font-style:italic;font-size:11px}
+  /* individual */
+  .co-hdr{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding:14px 18px;background:var(--bg2);border:1px solid var(--border);border-radius:10px}
+  .co-dot{width:14px;height:14px;border-radius:50%}
+  .co-title{font-size:17px;font-weight:700}
+  .co-sub{color:var(--muted);font-size:12px}
+  .krow{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+  .kpi{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px}
+  .kl{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.4px}
+  .kv{font-size:20px;font-weight:700;margin:3px 0}
+  .kc{font-size:11px}
+  .co-sel{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+  .csb{padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:var(--bg2);color:var(--muted);cursor:pointer;font-size:12px;font-weight:500;transition:all .15s}
+  .csb[data-co="EQTL"].active{border-color:var(--eq);background:rgba(79,142,247,.15);color:var(--eq)}
+  .csb[data-co="CPFL"].active{border-color:var(--cpfl);background:rgba(46,204,113,.15);color:var(--cpfl)}
+  .csb[data-co="ENGI"].active{border-color:var(--engi);background:rgba(243,156,18,.15);color:var(--engi)}
+  .csb[data-co="NEOE"].active{border-color:var(--neo);background:rgba(155,89,182,.15);color:var(--neo)}
+  .csb[data-co="LIGT"].active{border-color:var(--light);background:rgba(231,76,60,.15);color:var(--light)}
+  .csb[data-co="CMIG"].active{border-color:var(--cmig);background:rgba(22,160,133,.15);color:var(--cmig)}
+  .csb[data-co="CPLE"].active{border-color:var(--cple);background:rgba(232,67,147,.15);color:var(--cple)}
+  .note{color:var(--muted);font-size:11px;padding:5px 18px 14px;line-height:1.6}
+  .alert{background:rgba(231,76,60,.1);border:1px solid rgba(231,76,60,.3);border-radius:8px;padding:9px 14px;font-size:12px;color:#e57373;margin-bottom:16px}
+  .info{background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.3);border-radius:8px;padding:9px 14px;font-size:12px;color:#7ab3fa;margin-bottom:16px}
+  .warn{background:rgba(241,196,15,.1);border:1px solid rgba(241,196,15,.3);border-radius:8px;padding:9px 14px;font-size:12px;color:#f1c40f;margin-bottom:16px}
+  .stl{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+  .pending-badge{display:inline-block;background:rgba(241,196,15,.2);border:1px solid rgba(241,196,15,.4);color:#f1c40f;font-size:10px;padding:1px 6px;border-radius:4px;vertical-align:middle;margin-left:4px}
+  /* ── Live Data Toolbar ── */
+  .live-bar{background:var(--bg3);border-bottom:1px solid var(--border);padding:7px 28px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .live-btn{padding:5px 13px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--text);cursor:pointer;font-size:12px;font-weight:500;transition:all .15s;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  .live-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  .live-btn:disabled{opacity:.5;cursor:not-allowed}
+  .live-btn.loading{border-color:var(--yellow);color:var(--yellow)}
+  .live-btn.green-btn{border-color:rgba(46,204,113,.4);color:var(--green)}
+  .live-sep{width:1px;height:18px;background:var(--border);flex-shrink:0}
+  .live-status{font-size:11px;color:var(--muted);margin-left:auto}
+  /* Live price cards */
+  .live-prices{padding:10px 28px 12px;max-width:1500px;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .lp-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 14px}
+  .lp-ticker{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .lp-name{font-size:10px;color:var(--muted);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lp-price{font-size:20px;font-weight:700;margin-bottom:1px}
+  .lp-chg{font-size:11px;font-weight:600}
+  .lp-vol{font-size:10px;color:var(--muted);margin-top:5px}
+  /* Live macro bar */
+  .live-macro{padding:8px 28px;max-width:1500px;display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+  .lm-item{display:flex;flex-direction:column}
+  .lm-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .lm-val{font-size:16px;font-weight:700}
+  .lm-ts{font-size:10px;color:var(--muted);margin-left:auto}
+  /* ── Filtro global de empresas ── */
+  .filtro-bar{background:var(--bg2);border-bottom:1px solid var(--border);padding:9px 28px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .filtro-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-right:4px;font-weight:600}
+  .fchip{padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:var(--bg);color:var(--muted);
+         cursor:pointer;font-size:11.5px;font-weight:600;transition:all .13s;user-select:none;display:inline-flex;align-items:center;gap:6px}
+  .fchip:hover{color:var(--text);border-color:var(--muted)}
+  .fchip .fdot{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.45;transition:opacity .13s}
+  .fchip.on .fdot{opacity:1}
+  .fchip.on{color:var(--text)}
+  .fchip[data-co="EQTL"].on{border-color:var(--eq);background:rgba(79,142,247,.14);color:var(--eq)}
+  .fchip[data-co="CPFL"].on{border-color:var(--cpfl);background:rgba(46,204,113,.14);color:var(--cpfl)}
+  .fchip[data-co="ENGI"].on{border-color:var(--engi);background:rgba(243,156,18,.14);color:var(--engi)}
+  .fchip[data-co="NEOE"].on{border-color:var(--neo);background:rgba(155,89,182,.14);color:var(--neo)}
+  .fchip[data-co="LIGT"].on{border-color:var(--light);background:rgba(231,76,60,.14);color:var(--light)}
+  .fchip[data-co="CMIG"].on{border-color:var(--cmig);background:rgba(22,160,133,.14);color:var(--cmig)}
+  .fchip[data-co="CPLE"].on{border-color:var(--cple);background:rgba(232,67,147,.14);color:var(--cple)}
+  .fchip-acao{padding:4px 11px;border-radius:6px;border:1px solid var(--border);background:var(--bg3);color:var(--muted);
+              cursor:pointer;font-size:11px;font-weight:500;transition:all .13s}
+  .fchip-acao:hover{border-color:var(--accent);color:var(--accent)}
+  .filtro-info{font-size:11px;color:var(--muted);margin-left:auto}
+  .filtro-info.ativo{color:var(--yellow)}
+  .oculto-filtro{display:none !important}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Dashboard Financeiro — Setor Elétrico Brasileiro</h1>
+    <div class="sub">1T25 · 2T25 · 3T25 · 4T25 · 1T26 · 2T26 | Equatorial · CPFL · Energisa · Neoenergia · Light · Cemig · Copel</div>
+  </div>
+  <div class="badge">7 empresas · 42 trimestres · Atualizado 18/ago/2026</div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="showPanel('overview',this)">Visão Geral</div>
+  <div class="tab" onclick="showPanel('receita',this)">Receita</div>
+  <div class="tab" onclick="showPanel('ebitda',this)">EBITDA</div>
+  <div class="tab" onclick="showPanel('lucro',this)">Lucro</div>
+  <div class="tab" onclick="showPanel('empresa',this)">Por Empresa</div>
+  <div class="tab" onclick="showPanel('divida',this)">Endividamento</div>
+  <div class="tab" onclick="showPanel('cotacoes',this)">Cotações</div>
+  <div class="tab" onclick="showPanel('insights',this)">Insights &amp; Conclusões</div>
+  <div class="tab" onclick="showPanel('macro',this)">Macro &amp; Setor</div>
+  <div class="tab" onclick="showPanel('analistas',this)">Analistas</div>
+  <div class="tab" onclick="showPanel('regulatorio',this)">Regulatório ANEEL</div>
+</div>
+
+<!-- ====== FILTRO GLOBAL DE EMPRESAS ====== -->
+<div class="filtro-bar">
+  <span class="filtro-lbl">Empresas</span>
+  <span class="fchip on" data-co="EQTL" onclick="toggleEmpresa('EQTL')"><span class="fdot"></span>Equatorial</span>
+  <span class="fchip on" data-co="CPFL" onclick="toggleEmpresa('CPFL')"><span class="fdot"></span>CPFL</span>
+  <span class="fchip on" data-co="ENGI" onclick="toggleEmpresa('ENGI')"><span class="fdot"></span>Energisa</span>
+  <span class="fchip on" data-co="NEOE" onclick="toggleEmpresa('NEOE')"><span class="fdot"></span>Neoenergia</span>
+  <span class="fchip on" data-co="LIGT" onclick="toggleEmpresa('LIGT')"><span class="fdot"></span>Light</span>
+  <span class="fchip on" data-co="CMIG" onclick="toggleEmpresa('CMIG')"><span class="fdot"></span>Cemig</span>
+  <span class="fchip on" data-co="CPLE" onclick="toggleEmpresa('CPLE')"><span class="fdot"></span>Copel</span>
+  <button class="fchip-acao" onclick="filtroTodas()">Todas</button>
+  <button class="fchip-acao" onclick="filtroNenhuma()">Limpar</button>
+  <span class="filtro-info" id="filtro-info">7 de 7 empresas</span>
+</div>
+
+<!-- ====== LIVE DATA TOOLBAR ====== -->
+<div class="live-bar">
+  <button class="live-btn" id="btn-cot" onclick="fetchCotacoes(this)" title="Busca preços ao vivo via brapi.dev (sem tokens Claude)">📈 Cotações ao Vivo</button>
+  <button class="live-btn" id="btn-mac" onclick="fetchMacro(this)" title="Busca Selic, IPCA e IGPM direto da API do Banco Central">📊 Macro BCB</button>
+  <span class="live-status" id="live-ts">↑ Clique para atualizar sem usar o Claude</span>
+</div>
+
+<!-- Live prices (injetado pelo JS) -->
+<div id="live-prices-row" style="display:none;border-bottom:1px solid var(--border);background:var(--bg)">
+  <div class="live-prices" id="live-prices-grid"></div>
+</div>
+
+<!-- Live macro bar (injetado pelo JS) -->
+<div id="live-macro-row" style="display:none;border-bottom:1px solid var(--border);background:var(--bg)">
+  <div class="live-macro">
+    <div class="lm-item"><span class="lm-lbl">Selic Meta</span><span class="lm-val" style="color:var(--yellow)" id="lm-selic">—</span></div>
+    <div class="lm-item"><span class="lm-lbl">CDI (aprox.)</span><span class="lm-val" id="lm-cdi">—</span></div>
+    <div class="lm-item"><span class="lm-lbl">IPCA (último mês)</span><span class="lm-val" id="lm-ipca">—</span></div>
+    <div class="lm-item"><span class="lm-lbl">IGPM (último mês)</span><span class="lm-val" id="lm-igpm">—</span></div>
+    <div class="lm-item"><span class="lm-lbl">IPCA acum. 12m</span><span class="lm-val" id="lm-ipca12">—</span></div>
+    <span class="lm-ts" id="lm-ts"></span>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ====== OVERVIEW ====== -->
+<div id="panel-overview" class="panel active">
+  <div class="info">✅ 2T26 completo nas 7 empresas. Destaques: <strong>Copel</strong> lucro R$1,05bi (+82,4%) — melhor desempenho relativo, puxado pela RTP do 6º ciclo. <strong>CPFL</strong> lucro R$1,44bi (+21,3%), maior EBITDA do grupo (R$3,56bi), demanda de data centers. <strong>Cemig</strong> lucro R$945M com EBITDA +9,3%. <strong>Light</strong> EBITDA aj. +82,3% mas prejuízo −R$252M. <strong>Equatorial</strong> lucro GAAP R$110M (−83,5%) por despesa financeira. <strong>Energisa</strong> prejuízo contábil R$40M (efeito Taesa).</div>
+  <div class="cards">
+    <div class="card">
+      <div class="card-head"><div class="dot" style="background:var(--eq)"></div><div><div class="card-name">Equatorial</div><div class="card-ticker">EQTL3</div></div></div>
+      <div class="m"><div class="ml">Lucro GAAP 2T26</div><div class="mv" style="color:var(--red)">R$110M</div><div class="mc down">▼ 83,5% vs 2T25</div></div>
+      <div class="m"><div class="ml">EBITDA Aj. 2T26</div><div class="mv" style="font-size:14px">R$2,93bi</div><div class="mc up">▲ 0,8% vs 2T25</div></div>
+      <div class="m"><div class="ml">Alavancagem 2T26</div><div class="mv" style="font-size:14px">3,1x</div><div class="mc neu">Receita R$13,74bi</div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="dot" style="background:var(--cpfl)"></div><div><div class="card-name">CPFL Energia</div><div class="card-ticker">CPFE3</div></div></div>
+      <div class="m"><div class="ml">Lucro 2T26</div><div class="mv" style="color:var(--cpfl)">R$1,44bi</div><div class="mc up">▲ 21,3% vs 2T25</div></div>
+      <div class="m"><div class="ml">EBITDA 2T26</div><div class="mv" style="font-size:14px">R$3,56bi</div><div class="mc up">▲ 17,4% vs 2T25</div></div>
+      <div class="m"><div class="ml">Destaque</div><div class="mv" style="font-size:13px">Data Centers</div><div class="mc up">Carga +forte do setor</div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="dot" style="background:var(--engi)"></div><div><div class="card-name">Energisa</div><div class="card-ticker">ENGI11</div></div></div>
+      <div class="m"><div class="ml">Lucro Rec. 2T26</div><div class="mv" style="color:var(--engi)">R$88M*</div><div class="mc down">▼ Pej. contábil R$40M</div></div>
+      <div class="m"><div class="ml">EBITDA Aj. 2T26</div><div class="mv" style="font-size:14px">R$1,95bi</div><div class="mc up">▲ 1% vs 2T25</div></div>
+      <div class="m"><div class="ml">Alavancagem 2T25</div><div class="mv" style="font-size:14px">3,2x</div><div class="mc down">↑ risco elevado</div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="dot" style="background:var(--neo)"></div><div><div class="card-name">Neoenergia</div><div class="card-ticker">NEOE3</div></div></div>
+      <div class="m"><div class="ml">Lucro 2T26</div><div class="mv" style="color:var(--neo)">R$900M</div><div class="mc down">▼ 45% vs 2T25†</div></div>
+      <div class="m"><div class="ml">EBITDA 2T26</div><div class="mv" style="font-size:14px">R$3,55bi</div><div class="mc up">▲ 11% vs 2T25</div></div>
+      <div class="m"><div class="ml">Maior EBITDA</div><div class="mv" style="font-size:14px">#1</div><div class="mc up">do setor</div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="dot" style="background:var(--light)"></div><div><div class="card-name">Light S.A.</div><div class="card-ticker">LIGT3</div></div></div>
+      <div class="m"><div class="ml">Prejuízo 2T26</div><div class="mv" style="color:var(--red)">−R$252M</div><div class="mc down">▼ 390% vs 2T25</div></div>
+      <div class="m"><div class="ml">EBITDA Aj. 2T26</div><div class="mv" style="font-size:14px">R$599M</div><div class="mc up">▲ 82,3% vs 2T25</div></div>
+      <div class="m"><div class="ml">Dívida/EBITDA</div><div class="mv" style="font-size:14px">2,85x</div><div class="mc up">↓ vs 3,69x (1T26)</div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="dot" style="background:var(--cmig)"></div><div><div class="card-name">Cemig</div><div class="card-ticker">CMIG4</div></div></div>
+      <div class="m"><div class="ml">Lucro 2T26</div><div class="mv" style="color:var(--cmig)">R$945M</div><div class="mc down">▼ 20,5% vs 2T25</div></div>
+      <div class="m"><div class="ml">EBITDA Aj. 2T26</div><div class="mv" style="font-size:14px">R$2,47bi</div><div class="mc up">▲ 9,3% vs 2T25</div></div>
+      <div class="m"><div class="ml">DEC Cemig D 2025</div><div class="mv" style="font-size:14px">8,97h</div><div class="mc up">Melhor da história</div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="dot" style="background:var(--cple)"></div><div><div class="card-name">Copel</div><div class="card-ticker">CPLE3</div></div></div>
+      <div class="m"><div class="ml">Lucro 2T26</div><div class="mv" style="color:var(--cple)">R$1,05bi</div><div class="mc up">▲ 82,4% vs 2T25</div></div>
+      <div class="m"><div class="ml">EBITDA Rec. 2T26</div><div class="mv" style="font-size:14px">R$1,61bi</div><div class="mc up">▲ 20,1% vs 2T25</div></div>
+      <div class="m"><div class="ml">RTP 6º ciclo</div><div class="mv" style="font-size:14px">+20,51%</div><div class="mc up">Copel D · jun/26</div></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="cb"><h3>EBITDA — Evolução Trimestral (R$ bi)</h3><canvas id="ov_ebitda"></canvas></div>
+    <div class="cb"><h3>Lucro Líquido — Evolução Trimestral (R$ bi)</h3><canvas id="ov_lucro"></canvas></div>
+  </div>
+  <div class="g2">
+    <div class="cb"><h3>Receita Líquida — Evolução Trimestral (R$ bi)</h3><canvas id="ov_receita"></canvas></div>
+    <div class="cb"><h3>EBITDA — Último Trimestre Disponível (R$ bi)</h3><canvas id="ov_rank"></canvas></div>
+  </div>
+</div>
+
+<!-- ====== RECEITA ====== -->
+<div id="panel-receita" class="panel">
+  <div class="tw">
+    <h3>Receita Líquida por Trimestre (R$ bilhões)</h3>
+    <table>
+      <thead><tr><th>Empresa</th><th>1T25</th><th>2T25</th><th>3T25</th><th>4T25</th><th>1T26</th><th>2T26</th><th>Var a/a</th></tr></thead>
+      <tbody id="tb-receita">
+        <tr><td><div class="cc"><div class="dot" style="background:var(--eq)"></div>Equatorial</div></td><td>11,70</td><td>12,50</td><td>14,10</td><td>14,42</td><td>12,80</td><td class="na">Aguard.</td><td><span class="cu">+9,4%</span></td></tr>
+        <tr><td><div class="cc"><div class="dot" style="background:var(--cpfl)"></div>CPFL</div></td><td>10,60</td><td>10,50</td><td>9,70</td><td>10,20</td><td>11,30</td><td class="na">Aguard.</td><td><span class="cu">+6,6%</span></td></tr>
+        <tr><td><div class="cc"><div class="dot" style="background:var(--engi)"></div>Energisa</div></td><td>6,92</td><td>7,00</td><td>7,20</td><td>7,90</td><td>7,40</td><td>7,25</td><td><span class="cu">+6,9%</span></td></tr>
+        <tr><td><div class="cc"><div class="dot" style="background:var(--neo)"></div>Neoenergia</div></td><td>11,43</td><td>12,20</td><td>13,00</td><td>13,60</td><td>12,70</td><td>12,80</td><td><span class="cu">~+11%</span></td></tr>
+        <tr><td><div class="cc"><div class="dot" style="background:var(--light)"></div>Light</div></td><td>3,74</td><td>3,80</td><td>3,60</td><td>4,17</td><td>4,41</td><td class="na">Aguard.</td><td><span class="cu">+17,9%</span></td></tr>
+      </tbody>
+    </table>
+    <div class="note">* Equatorial 2T25 estimado. CPFL 1T25 estimado com base em variação divulgada. Energisa receita ex-construção. Neoenergia 1T26 e 2T26 estimados com base em variação divulgada. Light 2T25 estimado.</div>
+  </div>
+  <div class="g2">
+    <div class="cb"><h3>Receita — Equatorial e Neoenergia (R$ bi)</h3><canvas id="r_eqneo"></canvas></div>
+    <div class="cb"><h3>Receita — CPFL, Energisa e Light (R$ bi)</h3><canvas id="r_cpfl"></canvas></div>
+  </div>
+  <div class="cb"><h3>Crescimento Receita vs 1T25 por trimestre (%)</h3><canvas id="r_cresc"></canvas></div>
+</div>
+
+<!-- ====== EBITDA ====== -->
+<div id="panel-ebitda" class="panel">
+  <div class="tw">
+    <h3>EBITDA por Trimestre (R$ bilhões)</h3>
+    <table>
+      <thead><tr><th>Empresa</th><th>1T25</th><th>2T25</th><th>3T25</th><th>4T25</th><th>1T26</th><th>2T26</th><th>Var a/a</th></tr></thead>
+      <tbody id="tb-ebitda">
+        <tr><td><div class="cc"><div class="dot" style="background:var(--eq)"></div>Equatorial (Aj.)</div></td><td>2,53</td><td>3,21</td><td>3,50</td><td>3,54</td><td>2,90</td><td class="na">Aguard.</td><td><span class="cu">+14,6%</span></td></tr>
+        <tr><td><div class="cc"><div class="dot" style="background:var(--cpfl)"></div>CPFL</div></td><td>3,85</td><td>3,00</td><td>3,20</td><td>3,40</td><td>3,90</td><td class="na">Aguard.</td><td><span class="cu">+1,3%</span></td></tr>
+        <tr><td><div class="cc"><div class="dot" style="background:var(--engi)"></div>Energisa (Rec.)</div></td><td>2,40</td><td>2,17</td><td>2,19</td><td>2,30</td><td>2,00</td><td>1,95</td><td><span class="cd">−16,7%</span></td></tr>
+        <tr><td><div class="cc"><div class="dot" style="background:var(--neo)"></div>Neoenergia</div></td><td>3,72</td><td>3,20</td><td>3,40</td><td>4,00</td><td>4,10</td><td>3,55</td><td><span class="cu">+10,2%</span></td></tr>
+        <tr><td><div class="cc"><div class="dot" style="background:var(--light)"></div>Light (Aj.)</div></td><td>0,58</td><td>0,45</td><td>0,51</td><td>0,42</td><td>0,42</td><td class="na">Aguard.</td><td><span class="cd">−27,6%</span></td></tr>
+      </tbody>
+    </table>
+    <div class="note">Equatorial: EBITDA ajustado. Energisa: EBITDA recorrente ajustado. Light: EBITDA ajustado. Light 1T25 = R$423M/0,73 (back-calc de variação −27% divulgada). 2T25 estimado.</div>
+  </div>
+  <div class="g2">
+    <div class="cb"><h3>EBITDA — Evolução Trimestral por Empresa (R$ bi)</h3><canvas id="e_evol"></canvas></div>
+    <div class="cb"><h3>EBITDA — Variação YoY por Trimestre (%)</h3><canvas id="e_yoy"></canvas></div>
+  </div>
+  <div class="g3">
+    <div class="cb"><h3>EBITDA 1T26 — Ranking (R$ bi)</h3><canvas id="e_rank1t26"></canvas></div>
+    <div class="cb"><h3>EBITDA 2T26 — Disponíveis (R$ bi)</h3><canvas id="e_rank2t26"></canvas></div>
+    <div class="cb"><h3>Margem EBITDA Estimada — 1T26</h3><canvas id="e_marg"></canvas></div>
+  </div>
+</div>
+
+<!-- ====== LUCRO ====== -->
+<div id="panel-lucro" class="panel">
+  <div class="warn">⚠ Atenção: Neoenergia 2T25 inclui R$869M de crédito tributário não recorrente (lucro real operacional ~R$762M). Light 1T26 inclui ~R$2,4bi de crédito extraordinário da renovação da concessão. Energisa 2T26 teve venda de transmissoras (impacto contábil negativo; recorrente = R$88M).</div>
+  <div class="tw">
+    <h3>Lucro Líquido por Trimestre (R$ bilhões)</h3>
+    <table>
+      <thead><tr><th>Empresa</th><th>1T25</th><th>2T25</th><th>3T25</th><th>4T25</th><th>1T26</th><th>2T26</th><th>Var a/a</th></tr></thead>
+      <tbody id="tb-lucro">
+        <tr><td><div class="cc"><div class="dot" style="background:var(--eq)"></div>Equatorial (Aj.)</div></td><td>0,411</td><td>0,614</td><td>0,830</td><td>0,802</td><td>0,359</td><td class="na">Aguard.</td><td><span class="cd">−12,7%</span></td></tr>
+        <tr><td><div class="cc"><div class="dot" style="background:var(--cpfl)"></div>CPFL</div></td><td>1,620</td><td>1,200</td><td>1,380</td><td>1,560</td><td>1,900</td><td class="na">Aguard.</td><td><span class="cu">+17,3%</span></td></tr>
+        <tr><td><div class="cc"><div class="dot" style="background:var(--engi)"></div>Energisa (Rec.)</div></td><td>1,026</td><td>0,441</td><td>0,648</td><td>0,806</td><td>0,207</td><td>−0,040</td><td><span class="cd">−79,8%</span></td></tr>
+        <tr><td><div class="cc"><div class="dot" style="background:var(--neo)"></div>Neoenergia</div></td><td>1,001</td><td>1,631†</td><td>0,924</td><td>1,500</td><td>1,280</td><td>0,900</td><td><span class="cu">+27,9%</span></td></tr>
+        <tr><td><div class="cc"><div class="dot" style="background:var(--light)"></div>Light</div></td><td>0,419</td><td>−0,050</td><td>0,033</td><td>−0,187</td><td>2,821‡</td><td class="na">Aguard.</td><td><span class="cu">+573%‡</span></td></tr>
+      </tbody>
+    </table>
+    <div class="note">† Neoenergia 2T25 inclui R$869M de efeito tributário. ‡ Light 1T26 inclui ~R$2,4bi de crédito tributário da renovação da concessão (atípico). Energisa 2T26: valor contábil; recorrente = R$88M (impacto da venda de transmissoras para Taesa).</div>
+  </div>
+  <div class="g2">
+    <div class="cb"><h3>Lucro — Equatorial, CPFL e Neoenergia (R$ bi)</h3><canvas id="l_grp1"></canvas></div>
+    <div class="cb"><h3>Lucro — Energisa e Light (R$ bi)</h3><canvas id="l_grp2"></canvas></div>
+  </div>
+  <div class="cb"><h3>Variação Lucro vs mesmo período ano anterior (%)</h3><canvas id="l_yoy"></canvas></div>
+</div>
+
+<!-- ====== POR EMPRESA ====== -->
+<div id="panel-empresa" class="panel">
+  <div class="co-sel">
+    <button class="csb active" data-co="EQTL" onclick="showCo('EQTL',this)">Equatorial</button>
+    <button class="csb" data-co="CPFL" onclick="showCo('CPFL',this)">CPFL Energia</button>
+    <button class="csb" data-co="ENGI" onclick="showCo('ENGI',this)">Energisa</button>
+    <button class="csb" data-co="NEOE" onclick="showCo('NEOE',this)">Neoenergia</button>
+    <button class="csb" data-co="LIGT" onclick="showCo('LIGT',this)">Light S.A.</button>
+    <button class="csb" data-co="CMIG" onclick="showCo('CMIG',this)">Cemig</button>
+    <button class="csb" data-co="CPLE" onclick="showCo('CPLE',this)">Copel</button>
+  </div>
+
+  <!-- EQUATORIAL -->
+  <div id="co-EQTL" class="co-panel">
+    <div class="co-hdr"><div class="co-dot" style="background:var(--eq)"></div><div><div class="co-title">Equatorial Energia · EQTL3</div><div class="co-sub">Distribuição (8 estados + AP/PI) · Transmissão · Saneamento · Geração · Maior distribuidora do país</div></div></div>
+    <div class="krow">
+      <div class="kpi"><div class="kl">Receita 1T26</div><div class="kv" style="color:var(--eq)">R$12,8bi</div><div class="kc up">▲ +12% vs 1T25</div></div>
+      <div class="kpi"><div class="kl">EBITDA Aj. 1T26</div><div class="kv">R$2,9bi</div><div class="kc up">▲ +11% vs 1T25</div></div>
+      <div class="kpi"><div class="kl">Lucro Aj. 1T26</div><div class="kv">R$359M</div><div class="kc down">▼ −24% vs 1T25</div></div>
+      <div class="kpi"><div class="kl">Dívida Líquida</div><div class="kv">R$44,3bi</div><div class="kc neu">Alavancagem 2,7x</div></div>
+      <div class="kpi"><div class="kl">2T26</div><div class="kv" style="font-size:13px">Aguardando</div><div class="kc neu">Não divulgado</div></div>
+    </div>
+    <div class="g2">
+      <div class="cb"><h3>Receita e EBITDA Ajustado (R$ bi)</h3><canvas id="eq_main"></canvas></div>
+      <div class="cb"><h3>Lucro Líquido Ajustado (R$ M)</h3><canvas id="eq_lucro"></canvas></div>
+    </div>
+    <div class="tw"><h3>Histórico Trimestral — Equatorial</h3>
+      <table>
+        <thead><tr><th>Indicador</th><th>1T25</th><th>2T25</th><th>3T25</th><th>4T25</th><th>1T26</th><th>2T26</th></tr></thead>
+        <tbody id="tb-co-EQTL">
+          <tr><td>Receita Líquida (R$bi)</td><td>11,70</td><td>12,50</td><td>14,10</td><td>14,42</td><td>12,80</td><td class="na">—</td></tr>
+          <tr><td>EBITDA Ajustado (R$bi)</td><td>2,53</td><td>3,21</td><td>3,50</td><td>3,54</td><td>2,90</td><td class="na">—</td></tr>
+          <tr><td>Lucro Líq. Ajustado (R$M)</td><td>411</td><td>614</td><td>830</td><td>802</td><td>359</td><td class="na">—</td></tr>
+          <tr><td>Margem EBITDA (%)</td><td>21,6%</td><td>25,7%</td><td>24,8%</td><td>24,5%</td><td>22,7%</td><td class="na">—</td></tr>
+        </tbody>
+      </table>
+      <div class="note">Queda no lucro 1T26 explicada pelo crescimento da despesa financeira em ciclo de expansão. EBITDA saudável comprova geração operacional robusta. 3T25 e 4T25 foram os melhores trimestres, sazonalmente favorecidos. Receita cai no 1T (sazonalidade) após picos de 3T/4T.</div>
+    </div>
+  </div>
+
+  <!-- CPFL -->
+  <div id="co-CPFL" class="co-panel" style="display:none">
+    <div class="co-hdr"><div class="co-dot" style="background:var(--cpfl)"></div><div><div class="co-title">CPFL Energia · CPFE3</div><div class="co-sub">Distribuição (RGE/CPFL Paulista/Piratininga/SEMESA) · Geração renovável · Transmissão · Comercialização · Menor alavancagem do grupo</div></div></div>
+    <div class="krow">
+      <div class="kpi"><div class="kl">ROL 1T26</div><div class="kv" style="color:var(--cpfl)">R$11,3bi</div><div class="kc up">▲ +6,6% vs 1T25</div></div>
+      <div class="kpi"><div class="kl">EBITDA 1T26</div><div class="kv">R$3,9bi</div><div class="kc up">▲ +1,3% vs 1T25</div></div>
+      <div class="kpi"><div class="kl">Lucro 1T26</div><div class="kv">R$1,9bi</div><div class="kc up">▲ +17% vs 1T25</div></div>
+      <div class="kpi"><div class="kl">Alavancagem</div><div class="kv">2,31x</div><div class="kc up">Menor do setor</div></div>
+      <div class="kpi"><div class="kl">2T26</div><div class="kv" style="font-size:13px">Aguardando</div><div class="kc neu">Não divulgado</div></div>
+    </div>
+    <div class="g2">
+      <div class="cb"><h3>Receita e EBITDA (R$ bi)</h3><canvas id="cp_main"></canvas></div>
+      <div class="cb"><h3>Lucro Líquido (R$ bi)</h3><canvas id="cp_lucro"></canvas></div>
+    </div>
+    <div class="tw"><h3>Histórico Trimestral — CPFL</h3>
+      <table>
+        <thead><tr><th>Indicador</th><th>1T25</th><th>2T25</th><th>3T25</th><th>4T25</th><th>1T26</th><th>2T26</th></tr></thead>
+        <tbody id="tb-co-CPFL">
+          <tr><td>Receita Líquida (R$bi)</td><td>10,60</td><td>10,50</td><td>9,70</td><td>10,20</td><td>11,30</td><td class="na">—</td></tr>
+          <tr><td>EBITDA (R$bi)</td><td>3,85</td><td>3,00</td><td>3,20</td><td>3,40</td><td>3,90</td><td class="na">—</td></tr>
+          <tr><td>Lucro Líquido (R$bi)</td><td>1,62</td><td>1,20</td><td>1,38</td><td>1,56</td><td>1,90</td><td class="na">—</td></tr>
+          <tr><td>Margem EBITDA (%)</td><td>36,3%</td><td>28,6%</td><td>33,0%</td><td>33,3%</td><td>34,5%</td><td class="na">—</td></tr>
+        </tbody>
+      </table>
+      <div class="note">CPFL apresenta a maior margem EBITDA do setor (~34%) e o maior lucro absoluto entre as distribuidoras. Crescimento de 17% no lucro do 1T26 foi impulsionado pela melhora no resultado financeiro e maior contribuição da geração renovável. Consistência trimestral notável.</div>
+    </div>
+  </div>
+
+  <!-- ENERGISA -->
+  <div id="co-ENGI" class="co-panel" style="display:none">
+    <div class="co-hdr"><div class="co-dot" style="background:var(--engi)"></div><div><div class="co-title">Energisa · ENGI11</div><div class="co-sub">Distribuição (11 concessionárias, 9 estados) · Serviços (Complem) · Soluções energéticas · Geração</div></div></div>
+    <div class="krow">
+      <div class="kpi"><div class="kl">Receita 2T26</div><div class="kv" style="color:var(--engi)">R$7,25bi</div><div class="kc up">▲ +4% vs 2T25</div></div>
+      <div class="kpi"><div class="kl">EBITDA Aj. 2T26</div><div class="kv">R$1,95bi</div><div class="kc up">▲ +1% vs 2T25</div></div>
+      <div class="kpi"><div class="kl">Resultado 2T26</div><div class="kv" style="color:var(--red)">−R$40M</div><div class="kc down">Contábil (venda Taesa)</div></div>
+      <div class="kpi"><div class="kl">Lucro Rec. 2T26</div><div class="kv">R$88M</div><div class="kc down">▼ vs R$441M 2T25</div></div>
+      <div class="kpi"><div class="kl">Alavancagem 2T25</div><div class="kv">3,2x</div><div class="kc down">↑ risco elevado</div></div>
+    </div>
+    <div class="alert">⚠ Tendência de queda no lucro recorrente: 1T25 R$1,03bi → 2T25 R$441M → 3T25 R$648M → 4T25 R$806M → 1T26 R$207M → 2T26 R$88M. Despesa financeira líquida cresceu +68% em 1T26 (R$1,03bi). Venda de 5 transmissoras à Taesa gerou impacto contábil negativo não caixa em 2T26.</div>
+    <div class="g2">
+      <div class="cb"><h3>Receita e EBITDA Rec. (R$ bi)</h3><canvas id="en_main"></canvas></div>
+      <div class="cb"><h3>Lucro Líquido Recorrente (R$ M)</h3><canvas id="en_lucro"></canvas></div>
+    </div>
+    <div class="tw"><h3>Histórico Trimestral — Energisa</h3>
+      <table>
+        <thead><tr><th>Indicador</th><th>1T25</th><th>2T25</th><th>3T25</th><th>4T25</th><th>1T26</th><th>2T26</th></tr></thead>
+        <tbody id="tb-co-ENGI">
+          <tr><td>Receita Líquida (R$bi)</td><td>6,92</td><td>7,00</td><td>7,20</td><td>7,90</td><td>7,40</td><td>7,25</td></tr>
+          <tr><td>EBITDA Recorrente (R$bi)</td><td>2,40</td><td>2,17</td><td>2,19</td><td>2,30</td><td>2,00</td><td>1,95</td></tr>
+          <tr><td>Lucro Líq. Recorrente (R$M)</td><td>1.026</td><td>441</td><td>648</td><td>806</td><td>207</td><td>88</td></tr>
+          <tr><td>Resultado Contábil (R$M)</td><td>1.026</td><td>490</td><td>35</td><td>~806</td><td>207</td><td>−40</td></tr>
+          <tr><td>Dívida Líquida (R$bi)</td><td>—</td><td>27,64</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <div class="note">Venda de 5 transmissoras à Taesa concluída em 12/ago/2026 (equity value R$1,545bi; recebido R$1,638bi corrigido por CDI). Gerou impacto contábil negativo no 2T26 (prejuízo GAAP R$40M), mas operação de desalavancagem é positiva estruturalmente. EBITDA recorrente crescendo. Custo financeiro (Selic 14,75%) continua pressionando o lucro GAAP.</div>
+    </div>
+  </div>
+
+  <!-- NEOENERGIA -->
+  <div id="co-NEOE" class="co-panel" style="display:none">
+    <div class="co-hdr"><div class="co-dot" style="background:var(--neo)"></div><div><div class="co-title">Neoenergia · NEOE3</div><div class="co-sub">Distribuição (BA/PE/RN/MS/DF) · Transmissão · Geração Renovável (eólica/solar) · Grupo Iberdrola</div></div></div>
+    <div class="krow">
+      <div class="kpi"><div class="kl">Receita 2T26 (est.)</div><div class="kv" style="color:var(--neo)">R$12,8bi</div><div class="kc up">▲ ~+5% vs 2T25</div></div>
+      <div class="kpi"><div class="kl">EBITDA 2T26</div><div class="kv">R$3,55bi</div><div class="kc up">▲ +11% vs 2T25</div></div>
+      <div class="kpi"><div class="kl">Lucro 2T26</div><div class="kv">R$900M</div><div class="kc down">▼ −45% vs 2T25†</div></div>
+      <div class="kpi"><div class="kl">RAB Distribuição</div><div class="kv">R$47,3bi</div><div class="kc up">Expansão consistente</div></div>
+      <div class="kpi"><div class="kl">EBITDA 1T26</div><div class="kv">R$4,1bi</div><div class="kc up">Maior do setor</div></div>
+    </div>
+    <div class="info">† Queda de 45% no lucro 2T26 vs 2T25 é base de comparação distorcida: 2T25 incluiu R$869M de efeito tributário não recorrente. Operacionalmente o EBITDA cresceu +11%, confirmando expansão sólida.</div>
+    <div class="g2">
+      <div class="cb"><h3>Receita e EBITDA (R$ bi)</h3><canvas id="ne_main"></canvas></div>
+      <div class="cb"><h3>Lucro Líquido (R$ bi)</h3><canvas id="ne_lucro"></canvas></div>
+    </div>
+    <div class="tw"><h3>Histórico Trimestral — Neoenergia</h3>
+      <table>
+        <thead><tr><th>Indicador</th><th>1T25</th><th>2T25</th><th>3T25</th><th>4T25</th><th>1T26</th><th>2T26</th></tr></thead>
+        <tbody id="tb-co-NEOE">
+          <tr><td>Receita Líquida (R$bi)</td><td>11,43</td><td>12,20</td><td>13,00</td><td>13,60</td><td>~12,70</td><td>~12,80</td></tr>
+          <tr><td>EBITDA (R$bi)</td><td>3,72</td><td>3,20</td><td>3,40</td><td>4,00</td><td>4,10</td><td>3,55</td></tr>
+          <tr><td>Margem EBITDA (%)</td><td>32,5%</td><td>26,2%</td><td>26,2%</td><td>29,4%</td><td>~32,3%</td><td>~27,7%</td></tr>
+          <tr><td>Lucro Líquido (R$bi)</td><td>1,001</td><td>1,631†</td><td>0,924</td><td>1,500</td><td>1,280</td><td>0,900</td></tr>
+          <tr><td>RAB Distribuição (R$bi)</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>47,30</td></tr>
+        </tbody>
+      </table>
+      <div class="note">Neoenergia apresenta o maior EBITDA absoluto do setor (R$4,1bi em 1T26), com crescimento consistente de receita e expansão contínua da base regulatória (RAB). O suporte do Grupo Iberdrola viabiliza ciclo de investimentos sustentado.</div>
+    </div>
+  </div>
+
+  <!-- LIGHT -->
+  <div id="co-LIGT" class="co-panel" style="display:none">
+    <div class="co-hdr"><div class="co-dot" style="background:var(--light)"></div><div><div class="co-title">Light S.A. · LIGT3</div><div class="co-sub">Distribuição (RJ) · Geração · Comercialização · Em recuperação judicial · Concessão renovada 30 anos</div></div></div>
+    <div class="krow">
+      <div class="kpi"><div class="kl">Receita 1T26</div><div class="kv" style="color:var(--light)">R$4,41bi</div><div class="kc up">▲ +17,9% vs 1T25</div></div>
+      <div class="kpi"><div class="kl">EBITDA Aj. 1T26</div><div class="kv">R$423M</div><div class="kc down">▼ −27% vs 1T25</div></div>
+      <div class="kpi"><div class="kl">Lucro 1T26*</div><div class="kv" style="font-size:16px">R$2,82bi</div><div class="kc neu">*Crédito tributário</div></div>
+      <div class="kpi"><div class="kl">Dívida Líquida</div><div class="kv">R$6,24bi</div><div class="kc down">Alav. 3,13x (4T25)</div></div>
+      <div class="kpi"><div class="kl">2T26</div><div class="kv" style="font-size:13px">13/ago/26</div><div class="kc neu">Aguardando</div></div>
+    </div>
+    <div class="alert">⚠ Light está em recuperação judicial. Resultado 1T26 (lucro R$2,8bi) é atípico — majoritariamente crédito tributário da renovação da concessão por 30 anos. EBITDA operacional em queda (−27%). Volume distribuído caiu 5,3% em 1T26. 4T25 encerrou com prejuízo de R$187M.</div>
+    <div class="g2">
+      <div class="cb"><h3>Receita e EBITDA Ajustado (R$ bi)</h3><canvas id="lt_main"></canvas></div>
+      <div class="cb"><h3>Lucro Líquido (R$ M)</h3><canvas id="lt_lucro"></canvas></div>
+    </div>
+    <div class="tw"><h3>Histórico Trimestral — Light</h3>
+      <table>
+        <thead><tr><th>Indicador</th><th>1T25</th><th>2T25</th><th>3T25</th><th>4T25</th><th>1T26</th><th>2T26</th></tr></thead>
+        <tbody id="tb-co-LIGT">
+          <tr><td>Receita Líquida (R$bi)</td><td>3,74</td><td>~3,80</td><td>3,60</td><td>4,17</td><td>4,41</td><td class="na">13/ago</td></tr>
+          <tr><td>EBITDA Ajustado (R$bi)</td><td>0,58</td><td>~0,45</td><td>0,51</td><td>0,42</td><td>0,42</td><td class="na">13/ago</td></tr>
+          <tr><td>Lucro Líquido (R$M)</td><td>419</td><td>−50</td><td>33</td><td>−187</td><td>2.821*</td><td class="na">13/ago</td></tr>
+          <tr><td>Volume Distribuído (GWh)</td><td>7.128</td><td>—</td><td>—</td><td>—</td><td>6.750</td><td class="na">—</td></tr>
+          <tr><td>Dívida Líquida (R$bi)</td><td>—</td><td>—</td><td>—</td><td>6,24</td><td>—</td><td class="na">—</td></tr>
+        </tbody>
+      </table>
+      <div class="note">* Lucro 1T26 atípico: ~R$2,4bi de crédito tributário da renovação da concessão de distribuição por 30 anos no RJ. EBITDA operacional cai consistentemente em 2025. 4T25 encerrou com prejuízo e ações caíram. A renovação da concessão é o principal catalisador de longo prazo.</div>
+    </div>
+  </div>
+
+  <!-- CEMIG -->
+  <div id="co-CMIG" class="co-panel" style="display:none">
+    <div class="co-hdr"><div class="co-dot" style="background:var(--cmig)"></div><div><div class="co-title">Cemig · CMIG4</div><div class="co-sub">Integrada (Geração + Transmissão + Distribuição) · MG · Controle estatal (Governo de Minas) · Concessão de distribuição até 2045</div></div></div>
+    <div class="krow">
+      <div class="kpi"><div class="kl">Receita 2T26</div><div class="kv" style="color:var(--cmig)">R$11,16bi</div><div class="kc up">▲ +3,4% vs 2T25</div></div>
+      <div class="kpi"><div class="kl">EBITDA Aj. 2T26</div><div class="kv">R$2,47bi</div><div class="kc up">▲ +9,3% vs 2T25</div></div>
+      <div class="kpi"><div class="kl">Lucro 2T26</div><div class="kv" style="font-size:16px">R$945M</div><div class="kc down">▼ −20,5% vs 2T25</div></div>
+      <div class="kpi"><div class="kl">DEC Cemig D 2025</div><div class="kv" style="font-size:16px">8,97h</div><div class="kc up">−29min vs 2024</div></div>
+      <div class="kpi"><div class="kl">RAP 2026/27</div><div class="kv" style="font-size:15px">R$1,44bi</div><div class="kc up">Própria · +10,6% GT</div></div>
+    </div>
+    <div class="info">Cemig combina os três segmentos: distribuição (Cemig D, concessão até 2045), geração e transmissão (Cemig GT) e participação de 21,68% na Taesa. A RAP consolidada de transmissão soma R$2,39bi no ciclo 2026/27 incluindo Taesa. DEC de 8,97h em 2025 é o melhor da história da companhia, mas ainda a coloca na 31ª posição do ranking nacional de continuidade.</div>
+    <div class="g2">
+      <div class="cb"><h3>Receita e EBITDA Ajustado (R$ bi)</h3><canvas id="cm_main"></canvas></div>
+      <div class="cb"><h3>Lucro Líquido (R$ M)</h3><canvas id="cm_lucro"></canvas></div>
+    </div>
+    <div class="tw"><h3>Histórico Trimestral — Cemig</h3>
+      <table>
+        <thead><tr><th>Indicador</th><th>1T25</th><th>2T25</th><th>3T25</th><th>4T25</th><th>1T26</th><th>2T26</th></tr></thead>
+        <tbody id="tb-co-CMIG"></tbody>
+      </table>
+      <div class="note">EBITDA ajustado conforme releases (exclui itens não recorrentes; houve reapresentação de períodos anteriores no 2T25). O 4T25 concentra o maior lucro do período (R$1,88bi). Margem EBITDA oscila entre 14% e 22% — inferior às distribuidoras puras porque a receita consolidada inclui construção e comercialização, de baixa margem.</div>
+    </div>
+  </div>
+
+  <!-- COPEL -->
+  <div id="co-CPLE" class="co-panel" style="display:none">
+    <div class="co-hdr"><div class="co-dot" style="background:var(--cple)"></div><div><div class="co-title">Copel · CPLE3</div><div class="co-sub">Integrada (Geração + Transmissão + Distribuição) · PR · Corporação sem controlador definido desde 2023 · Concessão de distribuição até 07/07/2045</div></div></div>
+    <div class="krow">
+      <div class="kpi"><div class="kl">Receita 2T26</div><div class="kv" style="color:var(--cple)">R$6,92bi</div><div class="kc up">▲ +11,1% vs 2T25</div></div>
+      <div class="kpi"><div class="kl">EBITDA Rec. 2T26</div><div class="kv">R$1,61bi</div><div class="kc up">▲ +20,1% vs 2T25</div></div>
+      <div class="kpi"><div class="kl">Lucro 2T26</div><div class="kv" style="font-size:16px">R$1,05bi</div><div class="kc up">▲ +82,4% vs 2T25</div></div>
+      <div class="kpi"><div class="kl">DEC Copel D 2025</div><div class="kv" style="font-size:16px">7,17h</div><div class="kc up">LTM jun/26: 6,52h</div></div>
+      <div class="kpi"><div class="kl">RTP 6º ciclo</div><div class="kv" style="font-size:15px">+20,51%</div><div class="kc up">desde 24/jun/26</div></div>
+    </div>
+    <div class="info">Melhor desempenho relativo do trimestre entre as sete empresas: lucro +82,4% e EBITDA recorrente +20,1% a/a. Dois vetores explicam: a revisão tarifária periódica do 6º ciclo da Copel D (efeito médio +20,51% desde jun/2026, com Parcela B +8,58%) e a consolidação da usina MSG. DEC de 7,17h em 2025, com LTM de jun/26 já em 6,52h — trajetória de melhora consistente.</div>
+    <div class="g2">
+      <div class="cb"><h3>Receita e EBITDA Recorrente (R$ bi)</h3><canvas id="cp2_main"></canvas></div>
+      <div class="cb"><h3>Lucro Líquido (R$ M)</h3><canvas id="cp2_lucro"></canvas></div>
+    </div>
+    <div class="tw"><h3>Histórico Trimestral — Copel</h3>
+      <table>
+        <thead><tr><th>Indicador</th><th>1T25</th><th>2T25</th><th>3T25</th><th>4T25</th><th>1T26</th><th>2T26</th></tr></thead>
+        <tbody id="tb-co-CPLE"></tbody>
+      </table>
+      <div class="note">EBITDA recorrente (exclui MSG pós-consolidação e itens não recorrentes). Menor receita absoluta do grupo (R$6,9bi/tri), mas margem EBITDA de 23,3% no 2T26 — acima de Cemig e Light. RAP do ciclo 2026/27: R$1,91bi (+5,6%), excluída a MSG.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== ENDIVIDAMENTO ====== -->
+<div id="panel-divida" class="panel">
+  <div class="info">Dívida líquida via Fundamentus (13–18/ago/2026). <strong>EBITDA LTM</strong> = soma dos 4 últimos trimestres (3T25→2T26) da base própria. A <strong>alavancagem calculada</strong> usa metodologia idêntica para todas — por isso difere da reportada por cada companhia, que adota definições próprias de dívida e EBITDA ajustado. CPFL e Neoenergia não têm dívida pública disponível após o cancelamento de registro.</div>
+  <div class="g2">
+    <div class="cb"><h3>Dívida Líquida (R$ bi) — ago/2026</h3><canvas id="dv_divida"></canvas></div>
+    <div class="cb"><h3>Alavancagem — Dívida Líquida / EBITDA LTM (x)</h3><canvas id="dv_alav"></canvas></div>
+  </div>
+  <div class="g2">
+    <div class="cb"><h3>EBITDA LTM por Empresa (R$ bi) — 3T25 a 2T26</h3><canvas id="dv_ltm"></canvas></div>
+    <div class="cb"><h3>Calculada vs. Reportada pela Companhia (x)</h3><canvas id="dv_comp"></canvas></div>
+  </div>
+  <div class="tw">
+    <h3>Perfil de Endividamento Comparativo — 2T26</h3>
+    <table>
+      <thead><tr><th>Empresa</th><th>Dívida Líquida</th><th>EBITDA LTM</th><th>Alav. Calculada</th><th>Alav. Reportada</th><th>Avaliação</th></tr></thead>
+      <tbody id="tb-divida"></tbody>
+    </table>
+    <p class="note">Alavancagem calculada = dívida líquida ÷ EBITDA LTM (4 trimestres), critério uniforme. Reportada = divulgada pela própria companhia no release, com definição própria de dívida e EBITDA — a diferença é metodológica, não erro. Light: reporta 2,85x usando dívida bruta ajustada e EBITDA ajustado LTM.</p>
+  </div>
+  <div class="cb">
+    <h3>Análise de Risco — Custo do Endividamento vs. Geração Operacional</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;padding:8px 0">
+      <div>
+        <div class="stl">🟢 Menor Risco</div>
+        <div style="border-left:3px solid var(--cmig);padding-left:12px;margin-top:8px">
+          <div style="font-weight:600;color:var(--cmig)">Cemig · CPFL</div>
+          <div style="color:var(--muted);font-size:12px;margin-top:4px"><strong>Cemig (2,55x):</strong> menor alavancagem calculada do grupo. Diversificação entre geração, transmissão e distribuição estabiliza o caixa; a RAP de transmissão (R$2,39bi no ciclo 26/27, com Taesa) é receita previsível e indexada. <strong>CPFL (2,31x, 1T26):</strong> maior margem EBITDA e menor pressão financeira; sem dívida pública após a OPA.</div>
+        </div>
+      </div>
+      <div>
+        <div class="stl">🟡 Risco Moderado</div>
+        <div style="border-left:3px solid var(--yellow);padding-left:12px;margin-top:8px">
+          <div style="font-weight:600;color:var(--yellow)">Copel · Equatorial · Neoenergia</div>
+          <div style="color:var(--muted);font-size:12px;margin-top:4px"><strong>Copel (3,30x):</strong> nível moderado, mas a RTP do 6º ciclo (+20,51% desde jun/26) eleva a geração de caixa da distribuidora à frente. <strong>Equatorial (3,57x):</strong> R$46bi de dívida financiando expansão em saneamento e distribuição — EBITDA sustenta, o lucro é que sofre. <strong>Neoenergia:</strong> sem dado público, mas o suporte da Iberdrola elimina risco de refinanciamento.</div>
+        </div>
+      </div>
+      <div>
+        <div class="stl">🔴 Maior Atenção</div>
+        <div style="border-left:3px solid var(--red);padding-left:12px;margin-top:8px">
+          <div style="font-weight:600;color:var(--red)">Energisa · Light</div>
+          <div style="color:var(--muted);font-size:12px;margin-top:4px"><strong>Energisa (3,94x):</strong> maior alavancagem calculada. A venda das 5 transmissoras à Taesa (R$1,64bi, ago/26) é o movimento de correção — expectativa de ~2,8x até 4T26. <strong>Light (4,32x calculada / 2,85x reportada):</strong> a diferença é metodológica; o que importa é a direção — dívida caindo 6,7% a/a e EBITDA ajustado subindo 82%. Saída da recuperação judicial prevista para set/out 2026.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== COTAÇÕES ====== -->
+<div id="panel-cotacoes" class="panel">
+  <div class="info">📊 Histórico diário desde 02/jan/2025 — 403 pregões por ativo. Atualizado automaticamente às 18h30 por dias úteis via Fundamentus.</div>
+  <div class="warn">⚠ NEOE3 (Neoenergia) e CPFL3 (CPFL Energia) foram canceladas da B3 após OPAs — Iberdrola (~mai/2026) e State Grid (2023). Análise operacional mantida via DFPs.</div>
+  <div class="cards" id="cot-cards"></div>
+  <div class="g2">
+    <div class="cb"><h3>Preço Mensal (R$, eixo duplo)</h3><canvas id="cot_precos"></canvas></div>
+    <div class="cb"><h3>Performance Acumulada desde jan/2025 (base = 100)</h3><canvas id="cot_perf"></canvas></div>
+  </div>
+  <div class="g2">
+    <div class="cb">
+      <h3>Retorno por Período — Comparativo (%)</h3>
+      <canvas id="cot_ret"></canvas>
+      <p style="color:var(--muted);font-size:10px;margin-top:8px">Fechamento de 17/ago/2026. <strong>Desde jan/25</strong>: base 02/01/2025. <strong>YTD 2026</strong>: base no último pregão de dez/2025. <strong>12 meses</strong>: base em ago/2025.</p>
+    </div>
+    <div class="tw" style="margin-bottom:0">
+      <h3>Retorno por Período e Ativo</h3>
+      <table>
+        <thead><tr><th>Ativo</th><th>Cotação</th><th>Desde jan/25</th><th>YTD 2026</th><th>12 meses</th></tr></thead>
+        <tbody id="tb-retorno"></tbody>
+      </table>
+      <p class="note">Leitura: o retorno desde jan/25 é dominado pelo forte 2025 do setor. O YTD 2026 negativo em quase todos mostra a correção do ano corrente — Copel é a única exceção, sustentada pela revisão tarifária. Light acumula perdas nos três períodos.</p>
+    </div>
+  </div>
+  <div class="tw">
+    <h3>Indicadores de Mercado — Fonte: Fundamentus (12/ago/2026)</h3>
+    <table>
+      <thead><tr><th>Empresa</th><th>Ticker</th><th>Cotação</th><th>P/L</th><th>EV/EBITDA</th><th>Div. Yield</th><th>Marg. EBIT</th><th>ROE</th><th>Dív. Liq/EBITDA</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><div class="cc"><div class="dot" style="background:var(--eq)"></div>Equatorial</div></td>
+          <td>EQTL3</td><td>R$35,81</td>
+          <td style="color:var(--yellow)">29,2x</td><td>7,1x</td>
+          <td style="color:var(--green)">4,4%</td><td>18,5%</td><td>6,0%</td>
+          <td style="color:var(--yellow)">1,79x</td>
+          <td><span style="color:var(--green);font-size:11px">● Ativa</span></td>
+        </tr>
+        <tr>
+          <td><div class="cc"><div class="dot" style="background:var(--engi)"></div>Energisa</div></td>
+          <td>ENGI11</td><td>R$46,32</td>
+          <td style="color:var(--green)">15,4x</td><td style="color:var(--green)">5,8x</td>
+          <td>3,3%</td><td>20,6%</td><td>7,8%</td>
+          <td style="color:var(--red)">1,70x</td>
+          <td><span style="color:var(--green);font-size:11px">● Ativa</span></td>
+        </tr>
+        <tr>
+          <td><div class="cc"><div class="dot" style="background:var(--light)"></div>Light</div></td>
+          <td>LIGT3</td><td>R$3,11</td>
+          <td style="color:var(--green)">1,9x</td><td>6,1x</td>
+          <td>0,0%</td><td>8,2%</td><td style="color:var(--green)">31,4%</td>
+          <td style="color:var(--red)">1,01x</td>
+          <td><span style="color:var(--red);font-size:11px">● Rec. Judicial</span></td>
+        </tr>
+        <tr style="opacity:.55">
+          <td><div class="cc"><div class="dot" style="background:var(--neo)"></div>Neoenergia</div></td>
+          <td>NEOE3</td><td class="na">Cancelada*</td>
+          <td>9,0x</td><td>6,2x</td><td>2,6%</td><td>22,2%</td><td>12,2%</td><td>1,37x</td>
+          <td><span style="color:var(--muted);font-size:11px">● OPA Iberdrola</span></td>
+        </tr>
+        <tr style="opacity:.55">
+          <td><div class="cc"><div class="dot" style="background:var(--cpfl)"></div>CPFL</div></td>
+          <td>CPFL3</td><td class="na">Cancelada*</td>
+          <td class="na">—</td><td class="na">—</td><td class="na">—</td><td class="na">~34%</td><td class="na">—</td><td class="na">2,31x (est)</td>
+          <td><span style="color:var(--muted);font-size:11px">● OPA State Grid</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="note">* NEOE3: última cotação R$33,80 em 04/mai/2026 (OPA Iberdrola). CPFL3: cancelada após OPA State Grid em 2023. Indicadores NEOE3 e CPFL extraídos do último balanço disponível. Dív.Liq/EBITDA do Fundamentus usa LTM.</div>
+  </div>
+</div>
+
+<!-- ====== INSIGHTS & CONCLUSÕES ====== -->
+<div id="panel-insights" class="panel">
+
+  <!-- Destaques executivos -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px">
+    <div class="kpi" style="border-color:rgba(155,89,182,.4)">
+      <div class="kl">🏆 Maior EBITDA Absoluto</div>
+      <div class="kv" style="color:var(--neo)">Neoenergia</div>
+      <div class="kc neu">R$4,1bi/tri (1T26) — crescimento +10% YoY. Referência operacional do setor.</div>
+    </div>
+    <div class="kpi" style="border-color:rgba(46,204,113,.4)">
+      <div class="kl">💰 Melhor Eficiência Operacional</div>
+      <div class="kv" style="color:var(--cpfl)">CPFL Energia</div>
+      <div class="kc neu">Margem EBITDA ~34% · Alavancagem 2,31x · Lucro crescendo +17% YoY. O mais defensivo.</div>
+    </div>
+    <div class="kpi" style="border-color:rgba(79,142,247,.4)">
+      <div class="kl">🚀 Maior Escala e Crescimento</div>
+      <div class="kv" style="color:var(--eq)">Equatorial</div>
+      <div class="kc neu">Maior receita do setor. Expansão nacional (8 estados + AP/PI) + saneamento + transmissão.</div>
+    </div>
+    <div class="kpi" style="border-color:rgba(231,76,60,.4)">
+      <div class="kl">⚠ Maior Alerta do Período</div>
+      <div class="kv" style="color:var(--red)">Energisa</div>
+      <div class="kc neu">Lucro recorrente: R$1,03bi (1T25) → R$88M (2T26). Queda de 91% em 5 trimestres.</div>
+    </div>
+  </div>
+
+  <!-- Scorecard comparativo -->
+  <div class="tw" style="margin-bottom:22px">
+    <h3>Scorecard Comparativo — Avaliação Multi-Dimensional (nota 1–5)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Empresa</th>
+          <th>Crescimento Receita</th>
+          <th>Margem EBITDA</th>
+          <th>Qualidade do Lucro</th>
+          <th>Gestão da Dívida</th>
+          <th>Geração Operacional</th>
+          <th>Perspectiva Estratégica</th>
+          <th>Score Médio</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><div class="cc"><div class="dot" style="background:var(--neo)"></div>Neoenergia</div></td>
+          <td><span style="color:var(--green)">●●●●●</span> 5</td>
+          <td><span style="color:var(--green)">●●●●○</span> 4</td>
+          <td><span style="color:var(--green)">●●●●○</span> 4</td>
+          <td><span style="color:var(--green)">●●●●○</span> 4</td>
+          <td><span style="color:var(--green)">●●●●●</span> 5</td>
+          <td><span style="color:var(--green)">●●●●●</span> 5</td>
+          <td style="font-weight:700;color:var(--green)">4,5</td>
+        </tr>
+        <tr>
+          <td><div class="cc"><div class="dot" style="background:var(--cpfl)"></div>CPFL Energia</div></td>
+          <td><span style="color:var(--green)">●●●●○</span> 4</td>
+          <td><span style="color:var(--green)">●●●●●</span> 5</td>
+          <td><span style="color:var(--green)">●●●●●</span> 5</td>
+          <td><span style="color:var(--green)">●●●●●</span> 5</td>
+          <td><span style="color:var(--green)">●●●●●</span> 5</td>
+          <td><span style="color:var(--green)">●●●●○</span> 4</td>
+          <td style="font-weight:700;color:var(--green)">4,7</td>
+        </tr>
+        <tr>
+          <td><div class="cc"><div class="dot" style="background:var(--eq)"></div>Equatorial</div></td>
+          <td><span style="color:var(--green)">●●●●○</span> 4</td>
+          <td><span style="color:var(--yellow)">●●●○○</span> 3</td>
+          <td><span style="color:var(--yellow)">●●●○○</span> 3</td>
+          <td><span style="color:var(--yellow)">●●●○○</span> 3</td>
+          <td><span style="color:var(--yellow)">●●●●○</span> 4</td>
+          <td><span style="color:var(--green)">●●●●●</span> 5</td>
+          <td style="font-weight:700;color:var(--yellow)">3,7</td>
+        </tr>
+        <tr>
+          <td><div class="cc"><div class="dot" style="background:var(--engi)"></div>Energisa</div></td>
+          <td><span style="color:var(--yellow)">●●●○○</span> 3</td>
+          <td><span style="color:var(--green)">●●●●○</span> 4</td>
+          <td><span style="color:var(--red)">●●○○○</span> 2</td>
+          <td><span style="color:var(--red)">●●○○○</span> 2</td>
+          <td><span style="color:var(--yellow)">●●●○○</span> 3</td>
+          <td><span style="color:var(--yellow)">●●●○○</span> 3</td>
+          <td style="font-weight:700;color:var(--yellow)">2,8</td>
+        </tr>
+        <tr>
+          <td><div class="cc"><div class="dot" style="background:var(--light)"></div>Light</div></td>
+          <td><span style="color:var(--yellow)">●●●○○</span> 3</td>
+          <td><span style="color:var(--red)">●○○○○</span> 1</td>
+          <td><span style="color:var(--red)">●○○○○</span> 1</td>
+          <td><span style="color:var(--red)">●○○○○</span> 1</td>
+          <td><span style="color:var(--red)">●○○○○</span> 1</td>
+          <td><span style="color:var(--red)">●●○○○</span> 2</td>
+          <td style="font-weight:700;color:var(--red)">1,5</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="note">Scores: 5=excelente · 4=bom · 3=adequado · 2=atenção · 1=crítico. Avaliação baseada nos 6 trimestres analisados (1T25–2T26). CPFL e Neoenergia sem cotação ativa mas com DFPs completas.</div>
+  </div>
+
+  <!-- Chart scorecard -->
+  <div class="g2" style="margin-bottom:22px">
+    <div class="cb"><h3>Scorecard Visual — Comparativo Operacional</h3><canvas id="ins_radar" style="max-height:260px"></canvas></div>
+    <div class="cb"><h3>Valuation: P/L vs. Crescimento EBITDA — Ativos com Cotação</h3><canvas id="ins_val" style="max-height:260px"></canvas></div>
+  </div>
+
+  <!-- Conclusões por empresa -->
+  <div class="g2" style="margin-bottom:22px">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <!-- Neoenergia -->
+      <div style="background:rgba(155,89,182,.08);border:1px solid rgba(155,89,182,.3);border-radius:10px;padding:16px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <div class="dot" style="background:var(--neo);width:12px;height:12px"></div>
+          <span style="font-weight:700;color:var(--neo)">Neoenergia — Melhor Tese Operacional, Sem Liquidez de Mercado</span>
+        </div>
+        <div style="color:var(--muted);font-size:12px;line-height:1.7">
+          Maior EBITDA e maior RAB de distribuição (R$47,3bi). Crescimento de receita contínuo (+5%/tri). Suporte integral da Iberdrola elimina risco de refinanciamento. O cancelamento da NEOE3 após a OPA foi negativo para visibilidade mas neutro operacionalmente. <strong style="color:var(--text)">Conclusão: referência operacional do setor — base para comparar as demais.</strong>
+        </div>
+      </div>
+      <!-- CPFL -->
+      <div style="background:rgba(46,204,113,.08);border:1px solid rgba(46,204,113,.3);border-radius:10px;padding:16px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <div class="dot" style="background:var(--cpfl);width:12px;height:12px"></div>
+          <span style="font-weight:700;color:var(--cpfl)">CPFL Energia — Campeão de Eficiência, Sem Janela de Entrada</span>
+        </div>
+        <div style="color:var(--muted);font-size:12px;line-height:1.7">
+          2T26 confirma o padrão: lucro +21,3% a/a (R$1,44bi), EBITDA +17,4% (R$3,56bi), impulsionado por data centers e demanda residencial sólida em SP/RS. Menor alavancagem do grupo. Portfólio diversificado (distribuição + geração renovável + transmissão). O delisting pela State Grid encerrou o acesso via mercado secundário mas operacionalmente é a empresa mais sólida do setor. <strong style="color:var(--text)">Conclusão: melhor operação do grupo em 2T26 — lucro e EBITDA crescendo com qualidade, menor risco financeiro.</strong>
+        </div>
+      </div>
+      <!-- Equatorial -->
+      <div style="background:rgba(79,142,247,.08);border:1px solid rgba(79,142,247,.3);border-radius:10px;padding:16px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <div class="dot" style="background:var(--eq);width:12px;height:12px"></div>
+          <span style="font-weight:700;color:var(--eq)">Equatorial — Escala Nacional em Construção, Mercado Exige Prêmio</span>
+        </div>
+        <div style="color:var(--muted);font-size:12px;line-height:1.7">
+          Maior receita do setor (R$12,8bi/tri) via expansão agressiva em saneamento, novas distribuidoras e transmissão. EBITDA crescendo (+14,6% YoY) mas lucro comprimido pela despesa financeira do ciclo de capex. P/L=29x, o mais caro do grupo — mercado precifica o potencial futuro. EQTL3 caiu −13% do pico em abr/26, refletindo cautela com juros altos. <strong style="color:var(--text)">Conclusão: maior potencial de longo prazo, mas exige paciência com o custo financeiro de hoje.</strong>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <!-- Energisa -->
+      <div style="background:rgba(243,156,18,.08);border:1px solid rgba(243,156,18,.3);border-radius:10px;padding:16px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <div class="dot" style="background:var(--engi);width:12px;height:12px"></div>
+          <span style="font-weight:700;color:var(--engi)">Energisa — EBITDA Resiliente, Lucro em Colapso pelo Custo Financeiro</span>
+        </div>
+        <div style="color:var(--muted);font-size:12px;line-height:1.7">
+          O paradoxo da Energisa: EBITDA estável (~R$2bi/tri) com margem EBIT de 20,6% — boa operação. Mas a despesa financeira cresceu +68% em 1T26 (R$1,03bi), consumindo todo o resultado. Lucro recorrente caiu de R$1,03bi para R$88M em 5 trimestres. <strong style="color:var(--yellow)">Venda CONCLUÍDA:</strong> Em 12/ago/2026, a Taesa pagou R$1,638bi pelo pacote de 5 transmissoras (GO, PA×2, TO×2) — enterprise value de R$2,29bi, equity value R$1,545bi. Operação reduzirá alavancagem de ~3,5x para ~2,8x EBITDA estimado. ENGI11 recuou −17% do pico. <strong style="color:var(--text)">Conclusão: desalavancagem ativada — com R$1,6bi em caixa e queda de juros em curso, 2S26 deve marcar inflexão real no lucro recorrente.</strong>
+        </div>
+      </div>
+      <!-- Light -->
+      <div style="background:rgba(231,76,60,.08);border:1px solid rgba(231,76,60,.3);border-radius:10px;padding:16px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <div class="dot" style="background:var(--light);width:12px;height:12px"></div>
+          <span style="font-weight:700;color:var(--light)">Light — Caso Especial: Concessão Renovada vs. Recuperação Judicial</span>
+        </div>
+        <div style="color:var(--muted);font-size:12px;line-height:1.7">
+          2T26 traz sinais concretos de virada: EBITDA ajustado +82,3% a/a (R$599M), lucro ajustado positivo R$150M (vs. −R$37M em 2T25), dívida/EBITDA caindo de 3,69x para 2,85x. Prejuízo GAAP de −R$252M é efeito de marcação a mercado, não operacional. Receita +9,8% a/a. Saída da recuperação judicial prevista set/out 2026 — o evento que pode destravar o valor. Renovação da concessão +30 anos já homologada. <strong style="color:var(--text)">Conclusão: tese especulativa que está se materializando — EBITDA em recuperação real, mas saída da RJ é evento binário ainda pendente.</strong>
+        </div>
+      </div>
+      <!-- Macro -->
+      <div style="background:rgba(241,196,15,.06);border:1px solid rgba(241,196,15,.25);border-radius:10px;padding:16px">
+        <div style="font-weight:700;color:var(--yellow);margin-bottom:10px;font-size:12px">🔭 RADAR SETORIAL — O QUE MONITORAR</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;color:var(--muted);line-height:1.6">
+          <div><strong style="color:var(--text)">Selic e custo da dívida</strong><br>Cada 1pp na Selic afeta ~R$440M/ano na Equatorial e ~R$280M/ano na Energisa. Queda de juros é o maior catalisador para o setor.</div>
+          <div><strong style="color:var(--text)">Reajuste tarifário 2026</strong><br>Revisões da ANEEL para distribuidoras (IGPM/IPCA) impactam diretamente a receita. Acompanhar publicações do Proret.</div>
+          <div><strong style="color:var(--text)">Resultados 2T26</strong><br>Equatorial divulgou 12/ago (lucro GAAP R$110M, −83,5% a/a; EBITDA aj. R$2,93bi estável). CPFL ainda pendente. Principal catalisador de curto prazo: reação do mercado ao resultado EQTL.</div>
+          <div><strong style="color:var(--text)">Desalavancagem da Energisa</strong><br>Efeito da venda das 5 transmissoras (Taesa) na redução da dívida líquida. Espera-se queda para ~2,8x EBITDA até 4T26.</div>
+          <div><strong style="color:var(--text)">Recuperação judicial — Light</strong><br>Homologação do plano de reestruturação é evento binário: aprovação = renegociação da dívida e recuperação da ação. Negação = insolvência.</div>
+          <div><strong style="color:var(--text)">GD Solar e mercado livre</strong><br>Geração distribuída (solar residencial) erode base de consumidores cativos — especialmente em distribuidoras do Nordeste (Energisa) e RJ (Light).</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Correlação cotação x fundamentos -->
+  <div class="cb" style="margin-bottom:22px">
+    <h3>Correlação Cotação vs. Fundamentos — jan/2025 a ago/2026</h3>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:8px 0">
+      <div>
+        <div style="font-weight:600;color:var(--eq);margin-bottom:8px;font-size:13px">EQTL3 · +41,5% ↑</div>
+        <div style="color:var(--muted);font-size:12px;line-height:1.7">
+          EBITDA operacional crescente e resiliente (+14,6% pico). Mas 2T26 mostrou colapso do lucro GAAP para R$110M (−83,5% a/a) por despesas financeiras altas. Lucro recorrente ajustado de R$447M é mais representativo. Alavancagem 3,1x estável. O mercado reage negativamente ao GAAP mas EBITDA aj. de R$2,93bi sustenta tese operacional. Queda de Selic (14% em ago/26) é o principal gatilho de recuperação.
+        </div>
+      </div>
+      <div>
+        <div style="font-weight:600;color:var(--engi);margin-bottom:8px;font-size:13px">ENGI11 · +48,4% com reversão ↓</div>
+        <div style="color:var(--muted);font-size:12px;line-height:1.7">
+          Melhor retorno do grupo em 2025 (+54%). Pico em fev/26 (R$53,26) coincidiu com expectativa de queda de juros. Reversão de −17% desde o pico reflete resultados decepcionantes de 1T26 e 2T26. Há desconexão: o mercado ainda não precificou completamente o colapso do lucro recorrente (de R$1bi para R$88M).
+        </div>
+      </div>
+      <div>
+        <div style="font-weight:600;color:var(--light);margin-bottom:8px;font-size:13px">LIGT3 · −24% ↓↓</div>
+        <div style="color:var(--muted);font-size:12px;line-height:1.7">
+          Única ação com retorno negativo no período. O pico em jun/25 (R$6,46) refletiu euforia com a renovação da concessão. A queda subsequente (−53% em 12 meses) é coerente com EBITDA operacional em declínio e recuperação judicial em andamento. O P/L=1,9x é desconto de insolvência, não de valor oculto.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ====== MACRO & SETOR ====== -->
+<div id="panel-macro" class="panel">
+  <div class="g4" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kpi">
+      <div class="kl">Selic Meta (atual)</div>
+      <div class="kv" style="color:var(--yellow)">14,00%</div>
+      <div class="kc down">▼ 1,00pp desde pico (Jun/25)</div>
+    </div>
+    <div class="kpi">
+      <div class="kl">IPCA Acum. 2026 (Jan–Jul)</div>
+      <div class="kv" style="color:var(--orange)">3,39%</div>
+      <div class="kc neu">Meta BACEN: 3,0% ± 1,5pp</div>
+    </div>
+    <div class="kpi">
+      <div class="kl">IGPM Acum. 2025</div>
+      <div class="kv" style="color:var(--muted)">−1,02%</div>
+      <div class="kc neu">Desinflação de insumos</div>
+    </div>
+    <div class="kpi">
+      <div class="kl">CDI Anualizado (atual)</div>
+      <div class="kv" style="color:var(--accent)">~13,9%</div>
+      <div class="kc neu">Custo base da dívida do setor</div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="cb">
+      <h3>Trajetória da Selic — COPOM 2025–2026</h3>
+      <canvas id="mac_selic" style="max-height:210px"></canvas>
+    </div>
+    <div class="cb">
+      <h3>IPCA e IGPM Mensais — Jan/25 a Jul/26</h3>
+      <canvas id="mac_inflacao" style="max-height:210px"></canvas>
+    </div>
+  </div>
+  <div class="tw">
+    <h3>Exposição ao CDI — Dívida Líquida das Distribuidoras</h3>
+    <table>
+      <thead><tr>
+        <th>Empresa</th><th>Dív. Líq. (R$ bi)</th><th>% CDI-linked (est.)</th><th>Custo Médio (CDI+spread)</th><th>Economia anual (−100bp)</th><th>Tendência Selic</th>
+      </tr></thead>
+      <tbody>
+        <tr><td><span class="cc"><span class="dot" style="background:var(--eq);width:8px;height:8px;flex-shrink:0"></span>Equatorial</span></td><td>44,3</td><td>~65%</td><td>CDI + 1,5%</td><td class="up">+R$ 288M</td><td class="up">Positivo ✓</td></tr>
+        <tr><td><span class="cc"><span class="dot" style="background:var(--cpfl);width:8px;height:8px;flex-shrink:0"></span>CPFL</span></td><td>30,6</td><td>~55%</td><td>CDI + 1,2%</td><td class="up">+R$ 168M</td><td class="up">Positivo ✓</td></tr>
+        <tr><td><span class="cc"><span class="dot" style="background:var(--engi);width:8px;height:8px;flex-shrink:0"></span>Energisa</span></td><td>27,6</td><td>~70%</td><td>CDI + 1,8%</td><td class="up">+R$ 193M</td><td class="up">Positivo ✓</td></tr>
+        <tr><td><span class="cc"><span class="dot" style="background:var(--light);width:8px;height:8px;flex-shrink:0"></span>Light</span></td><td>6,24</td><td>~80%</td><td>CDI + 3,5%</td><td class="up">+R$ 50M</td><td class="up">Positivo ✓</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Estimativas baseadas em relatórios de resultados e notas explicativas. Impacto por corte de 100bp = dívida × % CDI-linked × 1%. Cada 100bp de corte Selic = ~R$700M de alívio financeiro anual consolidado no setor.</p>
+  </div>
+  <div class="g2">
+    <div class="cb">
+      <h3>Impacto do Ciclo de Cortes no Setor Elétrico</h3>
+      <div style="font-size:12px;color:var(--muted);line-height:1.9">
+        <div style="margin-bottom:12px"><span style="color:var(--green);font-weight:600">✓ Positivo — Custo da Dívida:</span> Selic saiu de 15,00% (pico jun/25) para 14,00% (ago/26), −100bp. Com ~R$100bi de dívida CDI-linked no setor, o alívio anual projetado supera R$700M.</div>
+        <div style="margin-bottom:12px"><span style="color:var(--yellow);font-weight:600">⚠ Atenção — Tarifas indexadas:</span> Revisões tarifárias vinculadas ao IGPM (−1,02% em 2025) podem comprimir receitas em contratos com reajuste pelo índice negativo.</div>
+        <div style="margin-bottom:12px"><span style="color:var(--accent);font-weight:600">→ Perspectiva COPOM:</span> Mercado precifica mais 2–3 cortes de 25bp até dez/26. Se confirmado, Selic encerrará 2026 em ~13,25–13,50%, aliviando significativamente o resultado financeiro.</div>
+        <div><span style="color:var(--orange);font-weight:600">📊 PLD:</span> Dados CCEE não acessíveis via API pública — monitoramento via site CCEE InfoMercado recomendado mensalmente. Impacto direto em geradoras (ENGIE, AES, Eletrobras) e indireto em distribuidoras via encargos.</div>
+      </div>
+    </div>
+    <div class="cb">
+      <h3>IPCA Acumulado no Ano — 2025 vs 2026</h3>
+      <canvas id="mac_ipca_acum" style="max-height:210px"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ====== ANALISTAS ====== -->
+<div id="panel-analistas" class="panel">
+  <div class="info">Dados de analistas coletados via busca pública (ago/2026). Para relatórios completos, acesse plataformas XP, BTG Research, Itaú BBA e Safra. Upside calculado sobre cotação de 12/ago/2026.</div>
+  <div class="g3">
+    <div class="kpi" style="border-color:var(--eq)">
+      <div class="kl" style="color:var(--eq)">EQTL3 · Equatorial Energia</div>
+      <div class="kv" style="color:var(--eq)">R$ 35,46</div>
+      <div style="display:flex;gap:16px;margin-top:10px;flex-wrap:wrap">
+        <div><div style="font-size:10px;color:var(--muted)">Alvo Consenso</div><div style="font-size:18px;font-weight:700">R$ 47,00</div></div>
+        <div><div style="font-size:10px;color:var(--muted)">Upside</div><div style="font-size:18px;font-weight:700;color:var(--green)">+32,5%</div></div>
+        <div><div style="font-size:10px;color:var(--muted)">Rating</div><div style="font-size:16px;font-weight:700;color:var(--green)">COMPRA</div></div>
+      </div>
+    </div>
+    <div class="kpi" style="border-color:var(--engi)">
+      <div class="kl" style="color:var(--engi)">ENGI11 · Energisa</div>
+      <div class="kv" style="color:var(--engi)">R$ 44,40</div>
+      <div style="display:flex;gap:16px;margin-top:10px;flex-wrap:wrap">
+        <div><div style="font-size:10px;color:var(--muted)">Alvo XP</div><div style="font-size:18px;font-weight:700">R$ 88,30*</div></div>
+        <div><div style="font-size:10px;color:var(--muted)">Upside</div><div style="font-size:18px;font-weight:700;color:var(--green)">Em análise</div></div>
+        <div><div style="font-size:10px;color:var(--muted)">Rating</div><div style="font-size:16px;font-weight:700;color:var(--green)">COMPRA</div></div>
+      </div>
+    </div>
+    <div class="kpi" style="border-color:var(--light)">
+      <div class="kl" style="color:var(--light)">LIGT3 · Light S.A.</div>
+      <div class="kv" style="color:var(--light)">R$ 3,08</div>
+      <div style="display:flex;gap:16px;margin-top:10px;flex-wrap:wrap">
+        <div><div style="font-size:10px;color:var(--muted)">Alvo BTG</div><div style="font-size:18px;font-weight:700">N/D</div></div>
+        <div><div style="font-size:10px;color:var(--muted)">Perfil</div><div style="font-size:16px;font-weight:700;color:var(--yellow)">Especulativo</div></div>
+        <div><div style="font-size:10px;color:var(--muted)">Rating</div><div style="font-size:16px;font-weight:700;color:var(--yellow)">NEUTRO</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="cb">
+      <h3>Preço-Alvo EQTL3 — Casas vs Cotação Atual</h3>
+      <canvas id="an_targets" style="max-height:220px"></canvas>
+    </div>
+    <div class="tw" style="margin-bottom:0">
+      <h3>Consenso de Analistas — ago/2026</h3>
+      <table>
+        <thead><tr><th>Casa</th><th>Ticker</th><th>Rating</th><th>Alvo (R$)</th><th>Cotação</th><th>Upside</th></tr></thead>
+        <tbody>
+          <tr><td>XP Investimentos</td><td>EQTL3</td><td class="up">Compra</td><td>46,00</td><td>35,46</td><td class="up">+29,7%</td></tr>
+          <tr><td>BofA Securities</td><td>EQTL3</td><td class="up">Compra</td><td>44,00</td><td>35,46</td><td class="up">+24,1%</td></tr>
+          <tr><td>Consenso Bloomberg</td><td>EQTL3</td><td class="up">Compra</td><td>48,42</td><td>35,46</td><td class="up">+36,6%</td></tr>
+          <tr><td>Safra</td><td>EQTL3</td><td class="up">Compra</td><td>42,80</td><td>35,46</td><td class="up">+20,7%</td></tr>
+          <tr><td>XP Investimentos</td><td>ENGI11</td><td class="up">Compra</td><td>88,30*</td><td>44,40</td><td class="neu">Ver nota</td></tr>
+          <tr><td>BTG Pactual</td><td>LIGT3</td><td class="neu">Neutro</td><td>—</td><td>3,08</td><td class="neu">—</td></tr>
+        </tbody>
+      </table>
+      <p class="note">*Alvo ENGI11 coletado de source pública — verificar relatório original (pode ser R$/unit de estrutura diferente). Cotações: fechamento 12/ago/2026.</p>
+    </div>
+  </div>
+  <div class="stl" style="margin-top:20px">Resultados Recentes</div>
+  <div class="g3">
+    <div class="cb">
+      <h3>EQTL3 · 2T26 (divulgado 12/ago/2026)</h3>
+      <div class="g2" style="gap:8px;margin-bottom:10px;grid-template-columns:1fr 1fr">
+        <div class="kpi"><div class="kl">Receita Líq.</div><div class="kv" style="font-size:16px;color:var(--eq)">R$13,74bi</div><div class="kc up">+10,2% a/a</div></div>
+        <div class="kpi"><div class="kl">EBITDA Aj.</div><div class="kv" style="font-size:16px;color:var(--eq)">R$2,93bi</div><div class="kc up">+0,8% a/a</div></div>
+        <div class="kpi"><div class="kl">Lucro GAAP</div><div class="kv" style="font-size:16px;color:var(--red)">R$110M</div><div class="kc down">−83,5% a/a</div></div>
+        <div class="kpi"><div class="kl">Lucro Aj.</div><div class="kv" style="font-size:16px;color:var(--yellow)">R$447M</div><div class="kc neu">Recorrente</div></div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.7">EBITDA estável (linha operacional resiliente). Lucro GAAP colapsou −83,5% por alta despesa financeira (Selic 14,25–14,75%) e efeitos não recorrentes. Lucro recorrente ajustado de R$447M reflete melhor a operação. Alavancagem 3,1x EBITDA estável vs. 3,1x em 2T25. Receita +10,2% suportada por expansão distribuidoras.</div>
+    </div>
+    <div class="cb">
+      <h3>ENGI11 · 2T26</h3>
+      <div class="g2" style="gap:8px;margin-bottom:10px;grid-template-columns:1fr 1fr">
+        <div class="kpi"><div class="kl">Receita Líq.</div><div class="kv" style="font-size:16px;color:var(--engi)">R$7,25bi</div><div class="kc up">+4% a/a</div></div>
+        <div class="kpi"><div class="kl">EBITDA Recor.</div><div class="kv" style="font-size:16px;color:var(--engi)">R$1,95bi</div><div class="kc up">+1% a/a</div></div>
+        <div class="kpi"><div class="kl">Lucro GAAP</div><div class="kv" style="font-size:16px;color:var(--red)">−R$40M</div><td class="down">Impacto Taesa</td></div>
+        <div class="kpi"><div class="kl">Dividendos</div><div class="kv" style="font-size:16px;color:var(--green)">R$251,5M</div><div class="kc up">Anunciado ✓</div></div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.7">Prejuízo GAAP por impacto contábil da venda de 5 transmissoras à Taesa (efeito não-caixa). Operacional estável. Lucro recorrente ajustado: R$88M. Dividendos anunciados reforçam solidez caixa.</div>
+    </div>
+    <div class="cb">
+      <h3>LIGT3 · 2T26 (divulgado 13/ago/2026)</h3>
+      <div class="g2" style="gap:8px;margin-bottom:10px;grid-template-columns:1fr 1fr">
+        <div class="kpi"><div class="kl">Prejuízo GAAP</div><div class="kv" style="font-size:16px;color:var(--red)">−R$252M</div><div class="kc down">−390% a/a</div></div>
+        <div class="kpi"><div class="kl">EBITDA Aj.</div><div class="kv" style="font-size:16px;color:var(--green)">R$599M</div><div class="kc up">+82,3% a/a</div></div>
+        <div class="kpi"><div class="kl">Receita Líq.</div><div class="kv" style="font-size:16px;color:var(--accent)">R$3,80bi</div><div class="kc up">+9,8% a/a</div></div>
+        <div class="kpi"><div class="kl">Dívida/EBITDA</div><div class="kv" style="font-size:14px;color:var(--yellow)">2,85x</div><div class="kc up">↓ de 3,69x</div></div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.7">Prejuízo GAAP por efeitos de marcação a mercado. Operacional fortemente em recuperação: EBITDA +82,3%, dívida caindo. Lucro ajustado positivo em R$150M (vs. −R$37M em 2T25). Saída da recuperação judicial prevista set/out 2026 — evento binário de alta relevância.</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ====== REGULATÓRIO ANEEL ====== -->
+<div id="panel-regulatorio" class="panel">
+  <div class="info"><strong>✓ Dados oficiais ANEEL:</strong> série histórica nacional DEC/FEC 2021–2025, compensações pagas, ordem do ranking de continuidade e movimentação de posições (Relatório de Continuidade, abr/2026). &nbsp;·&nbsp; <strong>≈ Estimados:</strong> valores nominais de DEC/FEC por distribuidora — a ANEEL publica o ranking mas a API de dados abertos segue indisponível; valores calibrados pela posição no ranking e média nacional.</div>
+
+  <!-- KPI row: indicadores nacionais -->
+  <div class="g4" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kpi">
+      <div class="kl">DEC Médio Nacional 2025</div>
+      <div class="kv" style="color:var(--yellow)">9,30 h</div>
+      <div class="kc up">▼ 9,2% vs 2024 (10,24h)</div>
+    </div>
+    <div class="kpi">
+      <div class="kl">FEC Médio Nacional 2025</div>
+      <div class="kv" style="color:var(--yellow)">4,66</div>
+      <div class="kc up">▼ 4,7% vs 2024 (4,89 interr.)</div>
+    </div>
+    <div class="kpi">
+      <div class="kl">Compensações Pagas 2025</div>
+      <div class="kv" style="color:var(--green)">R$1,0bi</div>
+      <div class="kc up">▼ R$120M vs 2024 (R$1,12bi)</div>
+    </div>
+    <div class="kpi">
+      <div class="kl">Reajuste Médio Setor 2026</div>
+      <div class="kv" style="color:var(--orange)">~7–9%</div>
+      <div class="kc neu">Acima do IPCA 2025 (4,25%)</div>
+    </div>
+  </div>
+
+  <!-- Evolução nacional — DADOS REAIS ANEEL -->
+  <div class="stl" style="margin-top:4px">Evolução Nacional — Série Histórica ANEEL (dados oficiais)</div>
+  <div class="g3">
+    <div class="cb">
+      <h3>DEC Nacional — Duração das Interrupções (h/ano)</h3>
+      <canvas id="reg_dec_hist" style="max-height:210px"></canvas>
+      <p style="color:var(--muted);font-size:10px;margin-top:8px">Queda acumulada de 21,1% desde 2021. Melhor resultado da série histórica em 2025.</p>
+    </div>
+    <div class="cb">
+      <h3>FEC Nacional — Frequência (interrupções/ano)</h3>
+      <canvas id="reg_fec_hist" style="max-height:210px"></canvas>
+      <p style="color:var(--muted);font-size:10px;margin-top:8px">Queda acumulada de 22,2% desde 2021. FEC 2023 não divulgado nominalmente.</p>
+    </div>
+    <div class="cb">
+      <h3>Compensações Pagas aos Consumidores</h3>
+      <canvas id="reg_comp" style="max-height:210px"></canvas>
+      <p style="color:var(--muted);font-size:10px;margin-top:8px">R$1,12bi (2024) → R$1,00bi (2025). Quantidade caiu de 27,3M para 21,6M compensações.</p>
+    </div>
+  </div>
+
+  <!-- Comparativo por distribuidora -->
+  <div class="stl" style="margin-top:20px">Comparativo por Distribuidora — Ranking de Continuidade 2025</div>
+  <div class="g2">
+    <div class="cb">
+      <h3>DEC por Distribuidora (h/ano) — média nacional: 9,30h</h3>
+      <canvas id="reg_dec" style="max-height:300px"></canvas>
+      <p style="color:var(--muted);font-size:10px;margin-top:8px">🟢 abaixo de 7h · 🟡 7–11h · 🔴 acima de 11h. Ordem do ranking é oficial ANEEL; valores em horas são estimativas calibradas.</p>
+    </div>
+    <div class="cb">
+      <h3>FEC por Distribuidora (interrupções/ano) — média nacional: 4,66</h3>
+      <canvas id="reg_fec" style="max-height:300px"></canvas>
+      <p style="color:var(--muted);font-size:10px;margin-top:8px">Correlação forte com DEC: distribuidoras com pior duração também têm pior frequência.</p>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="cb">
+      <h3>Movimentação no Ranking 2025 vs 2024 (posições) — dados oficiais</h3>
+      <canvas id="reg_mov" style="max-height:240px"></canvas>
+      <p style="color:var(--muted);font-size:10px;margin-top:8px">CPFL Piratininga foi a que mais evoluiu (+7). Enel SP a que mais regrediu (−9). Dados divulgados pela ANEEL em abr/2026.</p>
+    </div>
+    <div class="cb">
+      <h3>Reajustes Tarifários Aprovados — 2025 e 2026 (%)</h3>
+      <canvas id="reg_reaj" style="max-height:240px"></canvas>
+    </div>
+  </div>
+
+  <!-- DEC médio por grupo econômico -->
+  <div class="g2">
+    <div class="cb">
+      <h3>DEC Médio por Grupo Econômico (h/ano) — nacional: 9,30h</h3>
+      <canvas id="reg_grupo" style="max-height:220px"></canvas>
+      <p style="color:var(--muted);font-size:10px;margin-top:8px">CPFL lidera em qualidade. Equatorial tem a maior dispersão interna (Pará 8h vs. CEEE 16h+) — reflexo da estratégia de adquirir distribuidoras problemáticas para turnaround.</p>
+    </div>
+    <div class="cb">
+      <h3>Dispersão Interna — Melhor vs. Pior Ativo de Cada Grupo</h3>
+      <canvas id="reg_disp" style="max-height:220px"></canvas>
+      <p style="color:var(--muted);font-size:10px;margin-top:8px">Barra = amplitude entre a melhor e a pior distribuidora do grupo. Amplitude alta indica desafio de padronização operacional.</p>
+    </div>
+  </div>
+
+  <!-- DEC/FEC por grupo empresarial -->
+  <div class="tw">
+    <h3>Qualidade de Fornecimento 2025 — por Grupo Empresarial</h3>
+    <table>
+      <thead><tr>
+        <th>Grupo / Distribuidora</th><th>Posição Ranking</th><th>DEC (est.)</th><th>FEC (est.)</th><th>Tendência vs 2024</th><th>Destaque</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="cc"><span class="dot" style="background:var(--cpfl);width:8px;height:8px;flex-shrink:0"></span>CPFL — Santa Cruz</span></td>
+          <td class="up">1º (MELHOR)</td><td class="up">~5,0h</td><td class="up">~2,8</td><td class="up">Estável ↔</td><td class="up">Melhor grande distribuidora pelo 2º ano</td>
+        </tr>
+        <tr>
+          <td><span class="cc"><span class="dot" style="background:var(--cpfl);width:8px;height:8px;flex-shrink:0"></span>CPFL — Piratininga</span></td>
+          <td class="up">Top 5</td><td class="up">~6,5h</td><td class="up">~3,5</td><td class="up">+7 posições ↑↑</td><td class="up">Maior evolução do ano</td>
+        </tr>
+        <tr>
+          <td><span class="cc"><span class="dot" style="background:var(--neo);width:8px;height:8px;flex-shrink:0"></span>Neoenergia — Cosern</span></td>
+          <td class="up">Top 3</td><td class="up">~5,5h</td><td class="up">~3,0</td><td class="up">Estável ↔</td><td>2ª melhor entre grandes</td>
+        </tr>
+        <tr>
+          <td><span class="cc"><span class="dot" style="background:var(--eq);width:8px;height:8px;flex-shrink:0"></span>Equatorial — Pará</span></td>
+          <td>Top 5</td><td>~8,0h</td><td>~4,5</td><td class="up">+5 posições ↑</td><td>Melhor da Equatorial</td>
+        </tr>
+        <tr>
+          <td><span class="cc"><span class="dot" style="background:var(--eq);width:8px;height:8px;flex-shrink:0"></span>Equatorial — Goiás</span></td>
+          <td class="down">Penúltimo</td><td class="down">~14h</td><td class="down">~7,0</td><td class="down">Ruim ↓</td><td class="down">2ª pior grande distribuidora</td>
+        </tr>
+        <tr>
+          <td><span class="cc"><span class="dot" style="background:var(--eq);width:8px;height:8px;flex-shrink:0"></span>Equatorial — CEEE (RS)</span></td>
+          <td class="down">Último (PIOR)</td><td class="down">~16h+</td><td class="down">~8,0+</td><td class="down">DGC=0,98 ↓</td><td class="down">Pior grande distribuidora 2025</td>
+        </tr>
+        <tr>
+          <td><span class="cc"><span class="dot" style="background:var(--eq);width:8px;height:8px;flex-shrink:0"></span>Equatorial — Piauí</span></td>
+          <td class="up">↑ +5 posições</td><td class="neu">~10,0h</td><td class="neu">~5,2</td><td class="up">Melhorou ↑</td><td class="up">3ª maior evolução do ano</td>
+        </tr>
+        <tr>
+          <td><span class="cc"><span class="dot" style="background:var(--neo);width:8px;height:8px;flex-shrink:0"></span>Neoenergia — Coelba (BA)</span></td>
+          <td class="up">↑ +5 posições</td><td class="neu">~9,5h</td><td class="neu">~4,8</td><td class="up">Melhorou ↑</td><td class="up">2ª maior evolução do ano</td>
+        </tr>
+        <tr>
+          <td><span class="cc"><span class="dot" style="background:var(--engi);width:8px;height:8px;flex-shrink:0"></span>Energisa — MS / DF</span></td>
+          <td class="down">Bottom 5</td><td class="down">~13h</td><td class="down">~6,5</td><td class="down">Ruim ↓</td><td class="down">Entre os piores do Brasil</td>
+        </tr>
+        <tr>
+          <td><span class="cc"><span class="dot" style="background:var(--light);width:8px;height:8px;flex-shrink:0"></span>Light (Rio de Janeiro)</span></td>
+          <td class="neu">Mediano</td><td class="neu">~9,0h</td><td class="neu">~5,0</td><td class="neu">Estável ↔</td><td>Em processo de reestruturação (RJ)</td>
+        </tr>
+        <tr>
+          <td><span class="cc"><span class="dot" style="background:var(--cmig);width:8px;height:8px;flex-shrink:0"></span>Cemig Distribuição (MG) ★</span></td>
+          <td class="neu">31º</td><td class="neu"><strong>8,97h</strong></td><td class="neu"><strong>5,14</strong></td><td class="up">−29min vs 2024 ↑</td><td class="up">Melhor DEC da história da Cemig</td>
+        </tr>
+        <tr>
+          <td><span class="cc"><span class="dot" style="background:var(--cple);width:8px;height:8px;flex-shrink:0"></span>Copel Distribuição (PR) ★</span></td>
+          <td class="neu">27º</td><td class="up"><strong>7,17h</strong></td><td class="up"><strong>4,65</strong></td><td class="up">LTM jun/26: 6,52h ↑</td><td class="up">Melhora contínua; RTP 6º ciclo +20,51%</td>
+        </tr>
+        <tr style="opacity:.75">
+          <td><span class="cc"><span class="dot" style="background:#7f8c8d;width:8px;height:8px;flex-shrink:0"></span>Enel SP — referência externa</span></td>
+          <td class="down">↓ −9 posições</td><td class="down">~12,5h</td><td class="down">~6,2</td><td class="down">Pior queda ↓↓</td><td class="down">Maior regressão do ranking 2025</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">★ = <strong>DEC/FEC oficiais</strong>, extraídos dos releases da própria companhia (Cemig 4T25 e Copel 2T26). As demais linhas trazem valores estimados a partir da posição no ranking ANEEL e da média nacional — a ordem do ranking é oficial, os valores nominais não. DEC em horas/ano por UC; FEC em interrupções/ano por UC.</p>
+  </div>
+
+  <!-- Reajustes tarifários e renovações -->
+  <div class="g2">
+    <div class="tw" style="margin-bottom:0">
+      <h3>Reajustes Tarifários Aprovados pela ANEEL (2025–2026)</h3>
+      <table>
+        <thead><tr><th>Distribuidora</th><th>Vigência</th><th>Residencial</th><th>BT Cativos</th><th>AT/Industrial</th><th>Efeito Médio</th></tr></thead>
+        <tbody>
+          <tr><td>Equatorial Pará</td><td>ago/2026</td><td>~6,6%</td><td>~6,6%</td><td>~8,1%</td><td class="up">6,94%</td></tr>
+          <tr><td>Light (LIGT3)</td><td>mar/2026</td><td>~8,6%</td><td>~8,6%</td><td>~8,6%</td><td class="up">8,59%</td></tr>
+          <tr><td>Energisa Sul-Sudeste</td><td>jul/2026</td><td>~7,2%</td><td>~7,2%</td><td>~7,2%</td><td class="up">7,23%</td></tr>
+          <tr><td>Energisa MS</td><td>2025</td><td>11,75%</td><td>11,98%</td><td>12,39%</td><td class="up">~12%</td></tr>
+          <tr><td>Energisa MT</td><td>2025</td><td>5,12%</td><td>5,27%</td><td>10,42%</td><td>~6,9%</td></tr>
+          <tr><td>CEEE Equatorial (RS)</td><td>2025</td><td>~4,7%</td><td>~4,7%</td><td>—</td><td>4,67%</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Reajustes anuais (RTA) refletem variação de custos Parcela A (energia, transmissão, encargos) e componentes financeiros (CVA). Revisão tarifária periódica (RTP) ocorre a cada 4 anos.</p>
+    </div>
+    <div class="cb">
+      <h3>Renovações de Concessão — Status 2025–2026</h3>
+      <table style="margin-top:0">
+        <thead><tr><th>Distribuidora</th><th>Status</th><th>Vigência Nova</th><th>Condicionante</th></tr></thead>
+        <tbody>
+          <tr><td>Light (LIGT3)</td><td class="up">✓ Aprovada</td><td>+30 anos</td><td>Saída da RJ (set/out 26)</td></tr>
+          <tr><td>CPFL Piratininga</td><td class="up">✓ Aprovada</td><td>+30 anos</td><td>—</td></tr>
+          <tr><td>Neoenergia Pernambuco</td><td class="up">✓ Aprovada</td><td>+30 anos</td><td>—</td></tr>
+          <tr><td>Equatorial Maranhão</td><td class="up">✓ Aprovada</td><td>+30 anos</td><td>—</td></tr>
+          <tr><td>EDP São Paulo</td><td class="up">✓ Aprovada</td><td>+30 anos</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <p class="note">ANEEL aprovou todas as renovações analisadas em 2025. Renovações vinculam metas de DEC/FEC, investimento em modernização e qualidade ao longo do novo período concessório.</p>
+      <div style="margin-top:14px;font-size:11px;color:var(--muted);line-height:1.8">
+        <div style="margin-bottom:8px"><span style="color:var(--yellow);font-weight:600">⚠ Dados não automatizáveis:</span> A API ANEEL dados abertos (dadosabertos.aneel.gov.br) não retornou dados nesta sessão. Dados de DEC/FEC individuais, perdas técnicas/não-técnicas e BRR requerem acesso manual ao portal da ANEEL ou relatórios de RI das empresas.</div>
+        <div><span style="color:var(--accent);font-weight:600">→ Sugestão:</span> Os releases trimestrais das distribuidoras (já monitorados pelo <b>cvm-ri-monitor</b>) incluem DEC/FEC individuais e dados de perdas — fonte mais confiável para atualização automática.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<script>
+const QS=['1T25','2T25','3T25','4T25','1T26','2T26'];
+const Q5=['1T25','2T25','3T25','4T25','1T26'];
+const COS=['Equatorial','CPFL','Energisa','Neoenergia','Light','Cemig','Copel'];
+const COLS=['#4f8ef7','#2ecc71','#f39c12','#9b59b6','#e74c3c','#16a085','#e84393'];
+
+const NA=null;
+
+// Registro de todos os gráficos + cópia dos dados originais, alimentado por
+// safeChart(). Precisa ser declarado ANTES do primeiro gráfico ser criado:
+// `const` não sofre hoisting e safeChart é chamado logo abaixo.
+const CHARTS={};
+
+// Data tables
+const DATA = {
+  receita:{
+    EQTL:[11.70,12.50,14.10,14.42,12.80,13.74],
+    CPFL:[10.60,10.50,9.70,10.20,11.30,11.11],
+    ENGI:[6.92,7.00,7.20,7.90,7.40,7.25],
+    NEOE:[11.43,12.20,13.00,13.60,12.70,12.80],
+    LIGT:[3.74,3.80,3.60,4.17,4.41,3.80],
+    CMIG:[9.84,10.79,10.62,11.50,10.46,11.16],
+    CPLE:[5.89,6.23,6.81,7.19,7.07,6.92]
+  },
+  ebitda:{
+    EQTL:[2.53,3.21,3.50,3.54,2.90,2.93],
+    CPFL:[3.85,3.00,3.20,3.40,3.90,3.56],
+    ENGI:[2.40,2.17,2.19,2.30,2.00,1.95],
+    NEOE:[3.72,3.20,3.40,4.00,4.10,3.55],
+    LIGT:[0.58,0.45,0.51,0.42,0.42,0.60],
+    CMIG:[1.80,2.26,1.48,1.81,1.79,2.47],
+    CPLE:[1.50,1.34,1.34,1.36,1.75,1.61]
+  },
+  lucro:{
+    EQTL:[0.411,0.614,0.830,0.802,0.359,0.110],
+    CPFL:[1.620,1.200,1.380,1.560,1.900,1.440],
+    ENGI:[1.026,0.441,0.648,0.806,0.207,-0.040],
+    NEOE:[1.001,1.631,0.924,1.500,1.280,0.900],
+    LIGT:[0.419,-0.050,0.033,-0.187,2.821,-0.252],
+    CMIG:[1.039,1.188,0.797,1.876,0.979,0.945],
+    CPLE:[0.665,0.574,0.383,1.066,0.694,1.047]
+  }
+};
+
+// ═══ BASE ÚNICA — metadados das empresas e notas por célula ═══
+// Toda tabela e todo gráfico deste dashboard derivam de DATA + META.
+const META={
+  ordem:['EQTL','CPFL','ENGI','NEOE','LIGT','CMIG','CPLE'],
+  nome:{EQTL:'Equatorial',CPFL:'CPFL',ENGI:'Energisa',NEOE:'Neoenergia',LIGT:'Light',CMIG:'Cemig',CPLE:'Copel'},
+  cor: {EQTL:'var(--eq)',CPFL:'var(--cpfl)',ENGI:'var(--engi)',NEOE:'var(--neo)',LIGT:'var(--light)',CMIG:'var(--cmig)',CPLE:'var(--cple)'},
+  // mesma paleta em hexadecimal — Chart.js não resolve var(--x) em canvas
+  hex: {EQTL:'#4f8ef7',CPFL:'#2ecc71',ENGI:'#f39c12',NEOE:'#9b59b6',LIGT:'#e74c3c',CMIG:'#16a085',CPLE:'#e84393'},
+  ticker:{EQTL:'EQTL3',CPFL:'CPFE3',ENGI:'ENGI11',NEOE:'NEOE3',LIGT:'LIGT3',CMIG:'CMIG4',CPLE:'CPLE3'},
+  // sufixo do rótulo por métrica (ex.: "Equatorial (Aj.)")
+  sufixo:{
+    receita:{},
+    ebitda:{EQTL:' (Aj.)',ENGI:' (Rec.)',LIGT:' (Aj.)',CMIG:' (Aj.)',CPLE:' (Rec.)'},
+    lucro:{EQTL:' (Aj.)',ENGI:' (Rec.)'}
+  },
+  // marcador de nota de rodapé em células específicas  metrica.empresa.indiceTrimestre
+  marca:{'lucro.NEOE.1':'†','lucro.LIGT.4':'‡'},
+  // casas decimais por métrica
+  dec:{receita:2,ebitda:2,lucro:3}
+};
+const QS_LABELS=['1T25','2T25','3T25','4T25','1T26','2T26'];
+
+function fmtNum(v,casas){
+  if(v===NA||v===null||v===undefined) return null;
+  return v.toLocaleString('pt-BR',{minimumFractionDigits:casas,maximumFractionDigits:casas});
+}
+
+// Gera as linhas da tabela a partir de DATA — fonte única de verdade
+function renderTabela(tbodyId,metrica){
+  var tb=document.getElementById(tbodyId);
+  if(!tb) return;
+  var casas=META.dec[metrica];
+  var html='';
+  META.ordem.forEach(function(co){
+    var serie=DATA[metrica][co];
+    var rot=META.nome[co]+((META.sufixo[metrica]||{})[co]||'');
+    html+='<tr><td><div class="cc"><div class="dot" style="background:'+META.cor[co]+'"></div>'+rot+'</div></td>';
+    serie.forEach(function(v,i){
+      var marca=META.marca[metrica+'.'+co+'.'+i]||'';
+      if(v===NA||v===null||v===undefined){
+        html+='<td class="na">n/d</td>';
+      }else{
+        var neg=v<0;
+        html+='<td'+(neg?' style="color:var(--red)"':'')+'>'+fmtNum(v,casas)+marca+'</td>';
+      }
+    });
+    // Variação 2T26 vs 2T25 (mesmo trimestre do ano anterior) — cai para 1T26/1T25 se 2T26 ausente
+    var a,b,rot2;
+    if(serie[5]!==NA&&serie[5]!==null&&serie[1]!==NA&&serie[1]!==null){ a=serie[1]; b=serie[5]; }
+    else { a=serie[0]; b=serie[4]; }
+    var cell='<td><span class="cn">—</span></td>';
+    if(a!==NA&&a!==null&&b!==NA&&b!==null&&a!==0){
+      var pct=(b-a)/Math.abs(a)*100;
+      var cls=pct>0?'cu':(pct<0?'cd':'cn');
+      var txt=(pct>0?'+':'')+pct.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+      cell='<td><span class="'+cls+'">'+txt+'</span></td>';
+    }
+    html+=cell+'</tr>';
+  });
+  tb.innerHTML=html;
+}
+renderTabela('tb-receita','receita');
+renderTabela('tb-ebitda','ebitda');
+renderTabela('tb-lucro','lucro');
+
+// Tabela histórica de cada empresa — mesma base (DATA), incl. margem EBITDA calculada
+function renderTabelaEmpresa(co){
+  var tb=document.getElementById('tb-co-'+co);
+  if(!tb) return;
+  var rec=DATA.receita[co], ebi=DATA.ebitda[co], luc=DATA.lucro[co];
+  function linha(rotulo,serie,casas,mult){
+    var s='<tr><td>'+rotulo+'</td>';
+    serie.forEach(function(v){
+      s+= (v===NA||v===null||v===undefined)
+        ? '<td class="na">n/d</td>'
+        : '<td'+(v<0?' style="color:var(--red)"':'')+'>'+fmtNum(v*(mult||1),casas)+'</td>';
+    });
+    return s+'</tr>';
+  }
+  var margem=rec.map(function(r,i){
+    var e=ebi[i];
+    return (r===NA||r===null||e===NA||e===null||!r)?NA:(e/r*100);
+  });
+  var html =linha('Receita Líquida (R$bi)',rec,2);
+  html+=linha(co==='ENGI'?'EBITDA Recorrente (R$bi)':(co==='CPFL'||co==='NEOE'?'EBITDA (R$bi)':'EBITDA Ajustado (R$bi)'),ebi,2);
+  html+=linha(co==='CPFL'||co==='NEOE'?'Lucro Líquido (R$M)':'Lucro Líq. Ajustado (R$M)',luc,0,1000);
+  html+='<tr><td>Margem EBITDA (%)</td>'+margem.map(function(m){
+    return (m===NA)?'<td class="na">n/d</td>':'<td>'+fmtNum(m,1)+'%</td>';
+  }).join('')+'</tr>';
+  tb.innerHTML=html;
+}
+META.ordem.forEach(renderTabelaEmpresa);
+
+function opts(yLabel,legend=true){
+  return {
+    responsive:true,maintainAspectRatio:true,
+    plugins:{
+      legend:{display:legend,labels:{color:'#8891b4',font:{size:11},boxWidth:12}},
+      tooltip:{backgroundColor:'#1a1d27',borderColor:'#2e3250',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8891b4'}
+    },
+    scales:{
+      x:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:11}}},
+      y:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:11}},
+         title:{display:!!yLabel,text:yLabel,color:'#8891b4',font:{size:10}}}
+    }
+  };
+}
+
+function makeDs(label,data,color,type='bar'){
+  return {label,data:data.map(v=>v===NA?null:v),backgroundColor:color+'99',borderColor:color,borderWidth:1.5,type,tension:.4,pointBackgroundColor:color,spanGaps:false};
+}
+
+function barChart(id,labels,datasets,yLabel='R$ bi',legend=true){
+  safeChart(id,{type:'bar',data:{labels,datasets},options:opts(yLabel,legend)});
+}
+function lineChart(id,labels,datasets,yLabel='R$ bi',legend=true){
+  safeChart(id,{type:'line',data:{labels,datasets},options:opts(yLabel,legend)});
+}
+function doughChart(id,labels,data,colors){
+  safeChart(id,{type:'doughnut',data:{labels,datasets:[{data,backgroundColor:colors,borderColor:'#0f1117',borderWidth:2}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{labels:{color:'#8891b4',font:{size:11}}}}}});
+}
+function hbarChart(id,labels,data,colors,yLabel=''){
+  safeChart(id,{type:'bar',data:{labels,datasets:[{data,backgroundColor:colors.map(c=>c+'99'),borderColor:colors,borderWidth:1.5}]},options:{...opts(yLabel,false),indexAxis:'y'}});
+}
+
+// Chart.js pinta em canvas de tamanho 0 se o container estiver display:none.
+// Como só a 1ª aba nasce visível, exibimos todos os painéis enquanto os
+// gráficos são criados e restauramos a visibilidade no fim do script.
+function restaurarPaineis(){
+  document.querySelectorAll('.panel').forEach(function(p){
+    p.style.display=''; p.style.visibility=''; p.style.position='';
+    p.style.left=''; p.style.width='';
+  });
+}
+(function(){
+  document.querySelectorAll('.panel').forEach(function(p){
+    p.style.display='block'; p.style.visibility='hidden'; p.style.position='absolute';
+    p.style.left='-99999px'; p.style.width='1400px';
+  });
+  var a=document.querySelector('.panel.active');
+  if(a){ a.style.visibility=''; a.style.position=''; a.style.left=''; a.style.width=''; }
+  // Rede de segurança: mesmo que algum gráfico lance erro e interrompa o
+  // script, as abas voltam a funcionar normalmente.
+  setTimeout(restaurarPaineis,0);
+})();
+
+// Mostra na própria página qualquer erro que interrompa a criação dos gráficos
+window.addEventListener('error',function(ev){
+  restaurarPaineis();
+  if(document.getElementById('js-err-box')) return;
+  var b=document.createElement('div');
+  b.id='js-err-box';
+  b.style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#4a1010;border-top:2px solid #e74c3c;color:#ffb3b3;padding:10px 16px;font:12px/1.5 monospace';
+  b.textContent='⚠ Erro de script: '+ev.message+'  ('+(ev.filename||'').split('/').pop()+':'+ev.lineno+')';
+  document.body.appendChild(b);
+});
+
+// OVERVIEW
+barChart('ov_ebitda',QS,[
+  ...META.ordem.map(co=>makeDs(META.nome[co],DATA.ebitda[co],META.hex[co]))
+]);
+barChart('ov_lucro',QS,[
+  ...META.ordem.map(co=>makeDs(META.nome[co],DATA.lucro[co],META.hex[co]))
+]);
+barChart('ov_receita',QS,[
+  ...META.ordem.map(co=>makeDs(META.nome[co],DATA.receita[co],META.hex[co]))
+]);
+
+// Helpers derivados da base — nunca desatualizam ao entrar empresa nova
+function serieLinha(co,metrica){
+  return {label:META.nome[co],data:DATA[metrica][co].map(v=>v===NA?null:v),
+          borderColor:META.hex[co],backgroundColor:META.hex[co]+'1A',
+          tension:.4,fill:false,pointBackgroundColor:META.hex[co],spanGaps:false};
+}
+// Ranking do último trimestre com dado disponível
+function rankUltimo(metrica){
+  var lista=META.ordem.map(function(co){
+    var s=DATA[metrica][co];
+    for(var i=s.length-1;i>=0;i--) if(s[i]!==NA&&s[i]!==null) return {co:co,v:s[i],q:QS[i]};
+    return null;
+  }).filter(Boolean).sort((a,b)=>b.v-a.v);
+  return lista;
+}
+// Variação ano contra ano do último trimestre disponível (2T26 vs 2T25)
+function varAA(metrica,co){
+  var s=DATA[metrica][co];
+  var a=s[1],b=s[5];
+  if(a===NA||a===null||b===NA||b===null){ a=s[0]; b=s[4]; }
+  if(a===NA||a===null||b===NA||b===null||!a) return null;
+  return +((b-a)/Math.abs(a)*100).toFixed(1);
+}
+
+(function(){
+  var r=rankUltimo('ebitda');
+  hbarChart('ov_rank',
+    r.map(x=>META.nome[x.co]+' '+x.q), r.map(x=>x.v),
+    r.map(x=>META.hex[x.co]),'R$ bi');
+})();
+
+// RECEITA tab — split por porte para manter escala legível
+lineChart('r_eqneo',QS,['EQTL','NEOE','CMIG','CPFL'].map(co=>serieLinha(co,'receita')));
+lineChart('r_cpfl',QS,['ENGI','CPLE','LIGT'].map(co=>serieLinha(co,'receita')));
+// Crescimento a/a por empresa
+(function(){
+  var vals=META.ordem.map(co=>varAA('receita',co));
+  barChart('r_cresc',META.ordem.map(co=>META.nome[co]),[{
+    label:'Var a/a — último trimestre (%)',data:vals,
+    backgroundColor:vals.map(v=>v===null?'#555':(v<0?'rgba(231,76,60,.7)':'rgba(46,204,113,.7)')),
+    borderColor:vals.map(v=>v===null?'#555':(v<0?'#e74c3c':'#2ecc71')),borderWidth:1.5
+  }],'%',false);
+})();
+
+// EBITDA tab
+lineChart('e_evol',QS,META.ordem.map(co=>serieLinha(co,'ebitda')));
+(function(){
+  var vals=META.ordem.map(co=>varAA('ebitda',co));
+  barChart('e_yoy',META.ordem.map(co=>META.nome[co]),[{
+    label:'Var EBITDA a/a (%)',data:vals,
+    backgroundColor:vals.map((v,i)=>v===null?'#555':(v<0?'rgba(231,76,60,.7)':META.hex[META.ordem[i]]+'99')),
+    borderColor:vals.map((v,i)=>v===null?'#555':(v<0?'#e74c3c':META.hex[META.ordem[i]])),borderWidth:1.5
+  }],'%',false);
+  // rankings: penúltimo (1T26) e último (2T26) trimestre
+  var r1=META.ordem.map(co=>({co:co,v:DATA.ebitda[co][4]})).filter(x=>x.v!==NA&&x.v!==null).sort((a,b)=>b.v-a.v);
+  hbarChart('e_rank1t26',r1.map(x=>META.nome[x.co]),r1.map(x=>x.v),r1.map(x=>META.hex[x.co]),'R$ bi');
+  var r2=rankUltimo('ebitda');
+  hbarChart('e_rank2t26',r2.map(x=>META.nome[x.co]+' '+x.q),r2.map(x=>x.v),r2.map(x=>META.hex[x.co]),'R$ bi');
+  // margem EBITDA do último trimestre disponível
+  var mg=META.ordem.map(function(co){
+    var rr=DATA.receita[co],ee=DATA.ebitda[co];
+    for(var i=rr.length-1;i>=0;i--) if(rr[i]&&ee[i]!==NA&&ee[i]!==null) return +(ee[i]/rr[i]*100).toFixed(1);
+    return null;
+  });
+  doughChart('e_marg',META.ordem.map(co=>META.nome[co]),mg,META.ordem.map(co=>META.hex[co]));
+})();
+
+// LUCRO tab
+lineChart('l_grp1',QS,['CPFL','NEOE','CMIG','CPLE'].map(co=>serieLinha(co,'lucro')));
+lineChart('l_grp2',QS,['EQTL','ENGI','LIGT'].map(co=>serieLinha(co,'lucro')));
+(function(){
+  var vals=META.ordem.map(co=>varAA('lucro',co));
+  barChart('l_yoy',META.ordem.map(co=>META.nome[co]),[{
+    label:'Var Lucro a/a (%)',data:vals,
+    backgroundColor:vals.map(v=>v===null?'#555':(v<0?'rgba(231,76,60,.7)':'rgba(46,204,113,.7)')),
+    borderColor:vals.map(v=>v===null?'#555':(v<0?'#e74c3c':'#2ecc71')),borderWidth:1.5
+  }],'%',false);
+})();
+
+// INDIVIDUAL company charts
+function makeComboChart(id,labels,receitas,ebitdas,color){
+  
+  safeChart(id,{
+    type:'bar',
+    data:{labels,datasets:[
+      {label:'Receita',data:receitas.map(v=>v===NA?null:v),backgroundColor:color+'33',borderColor:color+'66',borderWidth:1,yAxisID:'y'},
+      {label:'EBITDA',data:ebitdas.map(v=>v===NA?null:v),type:'line',borderColor:color,tension:.4,fill:false,pointBackgroundColor:color,yAxisID:'y',spanGaps:false,borderWidth:2}
+    ]},
+    options:{...opts('R$ bi'),responsive:true,maintainAspectRatio:true}
+  });
+}
+function makeLucroChart(id,labels,data,color){
+  
+  safeChart(id,{
+    type:'bar',
+    data:{labels,datasets:[{
+      label:'Lucro',
+      data:data.map(v=>v===NA?null:v),
+      backgroundColor:data.map(v=>v===NA?'#333':v<0?'rgba(231,76,60,.7)':color+'99'),
+      borderColor:data.map(v=>v===NA?'#333':v<0?'#e74c3c':color),
+      borderWidth:1.5
+    }]},
+    options:{...opts('R$ bi',false)}
+  });
+}
+
+// prefixo dos canvas de cada empresa no painel "Por Empresa"
+const CO_CANVAS={EQTL:'eq',CPFL:'cp',ENGI:'en',NEOE:'ne',LIGT:'lt',CMIG:'cm',CPLE:'cp2'};
+META.ordem.forEach(function(co){
+  var pfx=CO_CANVAS[co]; if(!pfx) return;
+  makeComboChart(pfx+'_main',QS,DATA.receita[co],DATA.ebitda[co],META.hex[co]);
+  makeLucroChart(pfx+'_lucro',QS,DATA.lucro[co],META.hex[co]);
+});
+
+// ── ENDIVIDAMENTO ────────────────────────────────────────────
+// Dívida líquida (Fundamentus, ago/26). CPFL e Neoenergia deslistadas → sem dado público.
+const DIVIDA={EQTL:45.95,CPFL:null,ENGI:33.23,NEOE:null,LIGT:8.42,CMIG:19.27,CPLE:20.01};
+// Alavancagem divulgada pela própria companhia (metodologia própria)
+const ALAV_REPORT={EQTL:{v:3.10,q:'2T26'},CPFL:{v:2.31,q:'1T26'},ENGI:{v:3.20,q:'2T25'},
+                   NEOE:null,LIGT:{v:2.85,q:'2T26'},CMIG:null,CPLE:null};
+
+// EBITDA LTM = soma dos 4 últimos trimestres com dado
+function ebitdaLTM(co){
+  var s=DATA.ebitda[co].filter(v=>v!==NA&&v!==null);
+  var ult=s.slice(-4);
+  return ult.length===4 ? +ult.reduce((a,b)=>a+b,0).toFixed(2) : null;
+}
+const DV=META.ordem.map(function(co){
+  var ltm=ebitdaLTM(co), dl=DIVIDA[co];
+  return {co:co, nome:META.nome[co], cor:META.hex[co], dl:dl, ltm:ltm,
+          alav: (dl!==null&&ltm) ? +(dl/ltm).toFixed(2) : null,
+          rep: ALAV_REPORT[co]};
+});
+function corAlav(a){ return a===null?'#7f8c8d':(a<2.5?'#2ecc71':(a<3.5?'#f1c40f':'#e74c3c')); }
+
+(function(){
+  // 1. Dívida líquida — só quem tem dado, ordenado
+  var d=DV.filter(x=>x.dl!==null).sort((a,b)=>b.dl-a.dl);
+  hbarChart('dv_divida',d.map(x=>x.nome),d.map(x=>x.dl),d.map(x=>x.cor),'R$ bi');
+
+  // 2. Alavancagem calculada, com faixas de risco por cor
+  var a=DV.filter(x=>x.alav!==null).sort((a,b)=>a.alav-b.alav);
+  safeChart('dv_alav',{type:'bar',data:{labels:a.map(x=>x.nome),datasets:[{
+    label:'Dívida Líquida / EBITDA LTM',data:a.map(x=>x.alav),
+    backgroundColor:a.map(x=>corAlav(x.alav)+'B3'),borderColor:a.map(x=>corAlav(x.alav)),borderWidth:1.5
+  }]},options:{
+    responsive:true,maintainAspectRatio:true,
+    plugins:{legend:{display:false},
+      tooltip:{backgroundColor:'#1a1d27',borderColor:'#2e3250',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8891b4',
+        callbacks:{label:function(d){
+          var x=a[d.dataIndex];
+          var l=[x.alav.toFixed(2)+'x  (DL R$'+x.dl.toFixed(1)+'bi ÷ EBITDA LTM R$'+x.ltm.toFixed(2)+'bi)'];
+          l.push(x.alav<2.5?'🟢 confortável':(x.alav<3.5?'🟡 moderada':'🔴 elevada'));
+          if(x.rep) l.push('Reportada pela companhia: '+x.rep.v.toFixed(2)+'x ('+x.rep.q+')');
+          return l;
+        }}}},
+    scales:{
+      x:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10}}},
+      y:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10},callback:v=>v.toFixed(1)+'x'},min:0,
+         title:{display:true,text:'🟢 <2,5x  ·  🟡 2,5–3,5x  ·  🔴 >3,5x',color:'#8891b4',font:{size:10}}}
+    }}});
+
+  // 3. EBITDA LTM — todas as 7
+  var l=DV.filter(x=>x.ltm!==null).sort((x,y)=>y.ltm-x.ltm);
+  hbarChart('dv_ltm',l.map(x=>x.nome),l.map(x=>x.ltm),l.map(x=>x.cor),'R$ bi');
+
+  // 4. Calculada vs reportada
+  var c=DV.filter(x=>x.alav!==null||x.rep);
+  safeChart('dv_comp',{type:'bar',data:{labels:c.map(x=>x.nome),datasets:[
+    {label:'Calculada (critério uniforme)',data:c.map(x=>x.alav),
+     backgroundColor:'rgba(79,142,247,.7)',borderColor:'#4f8ef7',borderWidth:1.5},
+    {label:'Reportada pela companhia',data:c.map(x=>x.rep?x.rep.v:null),
+     backgroundColor:'rgba(46,204,113,.7)',borderColor:'#2ecc71',borderWidth:1.5}
+  ]},options:{
+    responsive:true,maintainAspectRatio:true,
+    plugins:{legend:{labels:{color:'#8891b4',font:{size:10},boxWidth:12}},
+      tooltip:{backgroundColor:'#1a1d27',borderColor:'#2e3250',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8891b4',
+        callbacks:{label:function(d){
+          if(d.parsed.y===null) return d.dataset.label+': n/d';
+          var suf=(d.datasetIndex===1&&c[d.dataIndex].rep)?' ('+c[d.dataIndex].rep.q+')':'';
+          return d.dataset.label+': '+d.parsed.y.toFixed(2)+'x'+suf;
+        }}}},
+    scales:{
+      x:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10}}},
+      y:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10},callback:v=>v.toFixed(1)+'x'},min:0}
+    }}});
+
+  // 5. Tabela
+  var AVAL={
+    EQTL:'Ciclo intenso de capex (saneamento + distribuição). Despesa financeira é o que comprime o lucro.',
+    CPFL:'Menor alavancagem histórica do grupo. Sem dívida pública após OPA da State Grid.',
+    ENGI:'Maior alavancagem calculada. Venda de 5 transmissoras à Taesa (R$1,64bi) deve reduzir para ~2,8x até 4T26.',
+    NEOE:'Sem dado público após OPA da Iberdrola. Suporte do controlador reduz risco de refinanciamento.',
+    LIGT:'Em recuperação judicial. Dívida caindo (−6,7% a/a) e EBITDA em recuperação forte (+82%).',
+    CMIG:'Menor alavancagem entre as sete. Perfil equilibrado com os três segmentos (G+T+D) e 21,68% da Taesa.',
+    CPLE:'Moderada. RTP do 6º ciclo (+20,51%) eleva a geração de caixa da distribuidora a partir de jun/26.'
+  };
+  var tb=document.getElementById('tb-divida');
+  if(tb) tb.innerHTML=DV.map(function(x){
+    var alavTxt = x.alav===null
+      ? '<span class="na">n/d</span>'
+      : '<span style="color:'+corAlav(x.alav)+';font-weight:600">'+fmtNum(x.alav,2)+'x</span>';
+    var repTxt = x.rep
+      ? fmtNum(x.rep.v,2)+'x <span style="color:var(--muted);font-size:10px">('+x.rep.q+')</span>'
+      : '<span class="na">n/d</span>';
+    return '<tr><td><div class="cc"><div class="dot" style="background:'+META.cor[x.co]+'"></div>'+x.nome+'</div></td>'
+      +'<td>'+(x.dl===null?'<span class="na">n/d</span>':'R$'+fmtNum(x.dl,2)+'bi')+'</td>'
+      +'<td>R$'+fmtNum(x.ltm,2)+'bi</td>'
+      +'<td>'+alavTxt+'</td><td>'+repTxt+'</td>'
+      +'<td style="text-align:left;font-weight:400;color:var(--muted);font-size:11.5px">'+AVAL[x.co]+'</td></tr>';
+  }).join('');
+})();
+
+// ── COTAÇÕES ────────────────────────────────────────────────
+const MESES=['Jan/25','Fev/25','Mar/25','Abr/25','Mai/25','Jun/25','Jul/25','Ago/25','Set/25','Out/25','Nov/25','Dez/25','Jan/26','Fev/26','Mar/26','Abr/26','Mai/26','Jun/26','Jul/26','Ago/26'];
+const COT_EQTL=[28.37,28.28,30.11,34.63,35.09,34.49,32.67,35.07,35.44,35.15,39.62,38.50,40.92,42.11,40.77,42.32,38.55,38.94,38.66,35.46];
+const COT_ENGI=[32.92,33.10,34.78,39.95,41.31,42.02,39.71,43.33,45.15,46.01,48.78,46.64,50.45,53.26,51.89,52.24,47.47,47.47,49.26,44.40];
+const COT_LIGT=[4.13,4.03,4.72,5.00,6.20,6.46,6.09,5.69,5.80,5.69,5.19,4.73,5.09,4.93,4.83,4.82,2.73,3.30,3.26,3.08];
+const COT_CMIG=[8.87,9.01,8.46,9.02,9.51,9.66,9.24,9.93,10.16,10.33,10.48,10.57,10.83,11.39,12.12,12.06,10.54,10.87,11.34,10.21];
+const COT_CPLE=[8.00,8.22,8.65,9.63,10.76,10.76,10.19,10.34,11.15,12.10,12.57,12.07,12.98,14.44,15.20,15.90,14.56,15.02,14.83,13.79];
+
+// Preço absoluto — eixo duplo (EQTL/ENGI esquerda, LIGT direita)
+(function(){
+  
+  safeChart('cot_precos',{
+    type:'line',
+    data:{labels:MESES,datasets:[
+      {label:'EQTL3',data:COT_EQTL,borderColor:'#4f8ef7',backgroundColor:'rgba(79,142,247,.05)',tension:.4,fill:false,pointRadius:2,pointHoverRadius:5,yAxisID:'y'},
+      {label:'ENGI11',data:COT_ENGI,borderColor:'#f39c12',backgroundColor:'rgba(243,156,18,.05)',tension:.4,fill:false,pointRadius:2,pointHoverRadius:5,yAxisID:'y'},
+      {label:'CMIG4',data:COT_CMIG,borderColor:'#16a085',backgroundColor:'rgba(22,160,133,.05)',tension:.4,fill:false,pointRadius:2,pointHoverRadius:5,yAxisID:'y2'},
+      {label:'CPLE3',data:COT_CPLE,borderColor:'#e84393',backgroundColor:'rgba(232,67,147,.05)',tension:.4,fill:false,pointRadius:2,pointHoverRadius:5,yAxisID:'y2'},
+      {label:'LIGT3',data:COT_LIGT,borderColor:'#e74c3c',backgroundColor:'rgba(231,76,60,.05)',tension:.4,fill:false,pointRadius:2,pointHoverRadius:5,yAxisID:'y2'}
+    ]},
+    options:{responsive:true,maintainAspectRatio:true,
+      plugins:{legend:{labels:{color:'#8891b4',font:{size:11},boxWidth:12}},tooltip:{backgroundColor:'#1a1d27',borderColor:'#2e3250',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8891b4'}},
+      scales:{
+        x:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10},maxRotation:45}},
+        y:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#4f8ef7',font:{size:10},callback:v=>'R$'+v.toFixed(0)},title:{display:true,text:'EQTL3 · ENGI11 (R$)',color:'#8891b4',font:{size:10}}},
+        y2:{position:'right',grid:{drawOnChartArea:false},ticks:{color:'#8891b4',font:{size:10},callback:v=>'R$'+v.toFixed(2)},title:{display:true,text:'CMIG4 · CPLE3 · LIGT3 (R$)',color:'#8891b4',font:{size:10}}}
+      }
+    }
+  });
+})();
+
+// ── RETORNOS POR PERÍODO (calculados sobre o histórico diário) ──────────
+// [desde jan/25, YTD 2026 (base dez/25), últimos 12 meses] — fechamento 17/ago/2026
+const RETORNOS={
+  EQTL3:{co:'EQTL',nome:'Equatorial',classe:'ON · NM',preco:35.46,r:[41.5,-7.9,1.7],  pl:'29,2x',ev:'7,1x',dy:'4,4%'},
+  ENGI11:{co:'ENGI',nome:'Energisa',classe:'UNT · N2',preco:44.40,r:[48.4,-4.8,4.5],  pl:'15,4x',ev:'5,8x',dy:'3,3%'},
+  CMIG4:{co:'CMIG',nome:'Cemig',classe:'PN · N1',preco:10.21,r:[13.8,-3.4,6.5],       pl:'6,4x', ev:'6,4x',dy:'10,4%'},
+  CPLE3:{co:'CPLE',nome:'Copel',classe:'ON · NM',preco:13.79,r:[81.4,14.2,32.4],      pl:'13,1x',ev:'8,7x',dy:'7,7%'},
+  LIGT3:{co:'LIGT',nome:'Light',classe:'ON · Rec. Judicial',preco:3.08,r:[-24.0,-34.9,-57.8],pl:'1,9x',ev:'6,1x',dy:'0,0%'}
+};
+const RET_PERIODOS=['Desde jan/25','YTD 2026','12 meses'];
+
+(function(){
+  function pct(v){ return (v>0?'+':'')+v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%'; }
+  function cls(v){ return v>0?'up':(v<0?'down':'neu'); }
+
+  // Cards
+  var el=document.getElementById('cot-cards');
+  if(el) el.innerHTML=Object.keys(RETORNOS).map(function(tk){
+    var x=RETORNOS[tk], c=META.cor[x.co];
+    return '<div class="card"><div class="card-head"><div class="dot" style="background:'+c+'"></div>'
+      +'<div><div class="card-name">'+tk+' — '+x.nome+'</div><div class="card-ticker">'+x.classe+' · B3</div></div></div>'
+      +'<div class="m"><div class="ml">Fechamento 17/ago/26</div><div class="mv" style="color:'+c+'">R$'+fmtNum(x.preco,2)+'</div></div>'
+      +'<div class="m" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:9px">'
+      + x.r.map(function(v,i){
+          return '<div><div style="font-size:9px;color:var(--muted);line-height:1.2">'+RET_PERIODOS[i].replace('Desde ','')+'</div>'
+            +'<div class="'+cls(v)+'" style="font-size:13px;font-weight:700">'+pct(v)+'</div></div>';
+        }).join('')
+      +'</div>'
+      +'<div class="m"><div class="ml">P/L · EV/EBITDA · DY</div><div class="mv" style="font-size:12px">'+x.pl+' · '+x.ev+' · '+x.dy+'</div></div>'
+      +'</div>';
+  }).join('');
+
+  // Tabela
+  var tb=document.getElementById('tb-retorno');
+  if(tb) tb.innerHTML=Object.keys(RETORNOS).map(function(tk){
+    var x=RETORNOS[tk];
+    return '<tr><td><div class="cc"><div class="dot" style="background:'+META.cor[x.co]+'"></div>'+tk+' · '+x.nome+'</div></td>'
+      +'<td>R$'+fmtNum(x.preco,2)+'</td>'
+      + x.r.map(v=>'<td><span class="c'+(v>0?'u':(v<0?'d':'n'))+'">'+pct(v)+'</span></td>').join('')
+      +'</tr>';
+  }).join('');
+
+  // Gráfico comparativo — 3 períodos × 5 ativos
+  var tks=Object.keys(RETORNOS);
+  var paleta=['rgba(79,142,247,.75)','rgba(241,196,15,.75)','rgba(46,204,113,.75)'];
+  var bordas=['#4f8ef7','#f1c40f','#2ecc71'];
+  safeChart('cot_ret',{type:'bar',data:{
+    labels:tks,
+    datasets:RET_PERIODOS.map(function(p,i){
+      return {label:p,data:tks.map(t=>RETORNOS[t].r[i]),
+              backgroundColor:paleta[i],borderColor:bordas[i],borderWidth:1.5};
+    })
+  },options:{
+    responsive:true,maintainAspectRatio:true,
+    plugins:{legend:{labels:{color:'#8891b4',font:{size:10},boxWidth:12}},
+      tooltip:{backgroundColor:'#1a1d27',borderColor:'#2e3250',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8891b4',
+        callbacks:{label:d=>d.dataset.label+': '+pct(d.parsed.y)}}},
+    scales:{
+      x:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10}}},
+      y:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10},callback:v=>v+'%'},
+         title:{display:true,text:'Retorno acumulado (%)',color:'#8891b4',font:{size:10}}}
+    }}});
+})();
+
+// Performance normalizada (base 100)
+(function(){
+  // base = 1º fechamento de jan/2025 de cada papel
+  const SERIES=[
+    {tk:'EQTL3',s:COT_EQTL,base:25.06,cor:'#4f8ef7'},
+    {tk:'ENGI11',s:COT_ENGI,base:29.92,cor:'#f39c12'},
+    {tk:'LIGT3',s:COT_LIGT,base:4.05,cor:'#e74c3c'},
+    {tk:'CMIG4',s:COT_CMIG,base:8.97,cor:'#16a085'},
+    {tk:'CPLE3',s:COT_CPLE,base:7.60,cor:'#e84393'}
+  ];
+  const ds=SERIES.map(function(x){
+    var perf=x.s.map(v=>+(v/x.base*100).toFixed(1));
+    var tot=(perf[perf.length-1]-100).toFixed(1);
+    return {label:x.tk+' ('+(tot>0?'+':'')+String(tot).replace('.',',')+'%)',
+            data:perf,borderColor:x.cor,tension:.4,fill:false,pointRadius:2,pointHoverRadius:5};
+  });
+  ds.push({label:'Referência 100',data:Array(MESES.length).fill(100),borderColor:'rgba(136,145,180,.3)',borderDash:[4,4],pointRadius:0,fill:false});
+  safeChart('cot_perf',{type:'line',data:{labels:MESES,datasets:ds
+  },options:{responsive:true,maintainAspectRatio:true,
+    plugins:{legend:{labels:{color:'#8891b4',font:{size:11},boxWidth:12}},tooltip:{backgroundColor:'#1a1d27',borderColor:'#2e3250',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8891b4'}},
+    scales:{
+      x:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10},maxRotation:45}},
+      y:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10},callback:v=>v.toFixed(0)},title:{display:true,text:'Base jan/2025 = 100',color:'#8891b4',font:{size:10}}}
+    }
+  }});
+})();
+
+// ── INSIGHTS ─────────────────────────────────────────────────
+// Scorecard radar (bar chart horizontal como alternativa legível)
+(function(){
+  
+  const dims=['Cresc. Receita','Margem EBITDA','Qualid. Lucro','Gestão Dívida','Geração Op.','Perspectiva'];
+  safeChart('ins_radar',{type:'bar',data:{labels:dims,datasets:[
+    {label:'Neoenergia',data:[5,4,4,4,5,5],backgroundColor:'rgba(155,89,182,.6)',borderColor:'#9b59b6',borderWidth:1.5},
+    {label:'CPFL',data:[4,5,5,5,5,4],backgroundColor:'rgba(46,204,113,.6)',borderColor:'#2ecc71',borderWidth:1.5},
+    {label:'Equatorial',data:[4,3,3,3,4,5],backgroundColor:'rgba(79,142,247,.6)',borderColor:'#4f8ef7',borderWidth:1.5},
+    {label:'Energisa',data:[3,4,2,2,3,3],backgroundColor:'rgba(243,156,18,.6)',borderColor:'#f39c12',borderWidth:1.5},
+    {label:'Light',data:[3,1,1,1,1,2],backgroundColor:'rgba(231,76,60,.6)',borderColor:'#e74c3c',borderWidth:1.5}
+  ]},options:{responsive:true,maintainAspectRatio:true,
+    plugins:{legend:{labels:{color:'#8891b4',font:{size:10},boxWidth:10}}},
+    scales:{
+      x:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10}}},
+      y:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10}},min:0,max:5,title:{display:true,text:'Nota (1-5)',color:'#8891b4',font:{size:10}}}
+    }
+  }});
+})();
+
+// Valuation scatter: P/L (x) vs crescimento EBITDA YoY% (y) — para 3 ativos com cotação
+(function(){
+  
+  safeChart('ins_val',{type:'scatter',data:{datasets:[
+    {label:'EQTL3 — Equatorial',data:[{x:29.2,y:14.6}],backgroundColor:'#4f8ef7',pointRadius:12,pointHoverRadius:14},
+    {label:'ENGI11 — Energisa',data:[{x:15.4,y:-16.7}],backgroundColor:'#f39c12',pointRadius:12,pointHoverRadius:14},
+    {label:'LIGT3 — Light',data:[{x:1.9,y:-27.6}],backgroundColor:'#e74c3c',pointRadius:12,pointHoverRadius:14}
+  ]},options:{responsive:true,maintainAspectRatio:true,
+    plugins:{
+      legend:{labels:{color:'#8891b4',font:{size:11},boxWidth:10}},
+      tooltip:{callbacks:{label:d=>`${d.dataset.label}: P/L=${d.parsed.x}x · Var EBITDA=${d.parsed.y}%`},backgroundColor:'#1a1d27',borderColor:'#2e3250',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8891b4'},
+      annotation:{annotations:{line1:{type:'line',xMin:15,xMax:15,borderColor:'rgba(241,196,15,.3)',borderDash:[4,4],borderWidth:1},line2:{type:'line',yMin:0,yMax:0,borderColor:'rgba(136,145,180,.3)',borderDash:[4,4],borderWidth:1}}}
+    },
+    scales:{
+      x:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10},callback:v=>v+'x'},title:{display:true,text:'P/L (x) → mais caro →',color:'#8891b4',font:{size:10}},min:0,max:35},
+      y:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10},callback:v=>v+'%'},title:{display:true,text:'Var. EBITDA YoY 1T26/1T25 (%)',color:'#8891b4',font:{size:10}},min:-35,max:25}
+    }
+  }});
+})();
+
+// ── MACRO & SETOR ───────────────────────────────────────────────
+const MAC_M=['Jan/25','Fev/25','Mar/25','Abr/25','Mai/25','Jun/25','Jul/25','Ago/25','Set/25','Out/25','Nov/25','Dez/25','Jan/26','Fev/26','Mar/26','Abr/26','Mai/26','Jun/26','Jul/26','Ago/26'];
+const MAC_SELIC=[13.25,13.25,14.25,14.25,14.75,15.00,15.00,15.00,15.00,15.00,15.00,15.00,15.00,15.00,14.75,14.50,14.50,14.25,14.25,14.00];
+const MAC_IPCA=[0.16,1.31,0.56,0.43,0.26,0.24,0.26,-0.11,0.48,0.09,0.18,0.33,0.33,0.70,0.88,0.67,0.58,0.16,0.07,null];
+const MAC_IGPM=[0.27,1.06,-0.34,0.24,-0.49,-1.67,-0.77,0.36,0.42,-0.36,0.27,-0.01,0.41,-0.73,0.52,2.73,0.84,-0.50,-1.16,null];
+
+// Selic trajectory (stepped line chart)
+(function(){
+  
+  safeChart('mac_selic',{type:'line',data:{labels:MAC_M,datasets:[{
+    label:'Selic Meta (% a.a.)',
+    data:MAC_SELIC,
+    borderColor:'#f1c40f',backgroundColor:'rgba(241,196,15,.07)',
+    tension:0,fill:true,stepped:true,
+    pointRadius:MAC_SELIC.map((_,i)=>[0,2,4,6,12,14,16,18,19].includes(i)?5:0),
+    pointBackgroundColor:'#f1c40f',pointBorderColor:'#f1c40f',pointHoverRadius:6
+  }]},
+  options:{responsive:true,maintainAspectRatio:true,
+    plugins:{
+      legend:{labels:{color:'#8891b4',font:{size:11},boxWidth:10}},
+      tooltip:{backgroundColor:'#1a1d27',borderColor:'#2e3250',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8891b4',callbacks:{label:d=>`Selic: ${d.parsed.y.toFixed(2)}% a.a.`}}
+    },
+    scales:{
+      x:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:9},maxRotation:45}},
+      y:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10},callback:v=>v+'%'},min:11,max:16,
+         title:{display:true,text:'Selic % a.a.',color:'#8891b4',font:{size:10}}}
+    }
+  }});
+})();
+
+// IPCA vs IGPM monthly bar chart
+(function(){
+  
+  const n=19;
+  safeChart('mac_inflacao',{type:'bar',data:{labels:MAC_M.slice(0,n),datasets:[
+    {label:'IPCA (%)',data:MAC_IPCA.slice(0,n),backgroundColor:'rgba(231,76,60,.65)',borderColor:'#e74c3c',borderWidth:1},
+    {label:'IGPM (%)',data:MAC_IGPM.slice(0,n),backgroundColor:'rgba(79,142,247,.65)',borderColor:'#4f8ef7',borderWidth:1}
+  ]},
+  options:{responsive:true,maintainAspectRatio:true,
+    plugins:{
+      legend:{labels:{color:'#8891b4',font:{size:11},boxWidth:10}},
+      tooltip:{backgroundColor:'#1a1d27',borderColor:'#2e3250',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8891b4',callbacks:{label:d=>`${d.dataset.label}: ${d.parsed.y.toFixed(2)}%`}}
+    },
+    scales:{
+      x:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:9},maxRotation:45}},
+      y:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10},callback:v=>v+'%'},
+         title:{display:true,text:'Variação mensal (%)',color:'#8891b4',font:{size:10}}}
+    }
+  }});
+})();
+
+// IPCA accumulated by year
+(function(){
+  
+  const ipca25=MAC_IPCA.slice(0,12),ipca26=MAC_IPCA.slice(12,19).filter(v=>v!==null);
+  let s25=0,acum25=ipca25.map(v=>{s25=+(s25+v).toFixed(2);return s25;});
+  let s26=0,acum26=ipca26.map(v=>{s26=+(s26+v).toFixed(2);return s26;});
+  const meses=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  safeChart('mac_ipca_acum',{type:'line',data:{labels:meses,datasets:[
+    {label:'Acum. 2025',data:acum25,borderColor:'#e74c3c',backgroundColor:'rgba(231,76,60,.1)',tension:.3,fill:true,pointRadius:3,pointBackgroundColor:'#e74c3c'},
+    {label:'Acum. 2026',data:[...acum26,...new Array(12-acum26.length).fill(null)],borderColor:'#f39c12',backgroundColor:'rgba(243,156,18,.1)',tension:.3,fill:true,pointRadius:3,pointBackgroundColor:'#f39c12',spanGaps:false}
+  ]},
+  options:{responsive:true,maintainAspectRatio:true,
+    plugins:{
+      legend:{labels:{color:'#8891b4',font:{size:11},boxWidth:10}},
+      tooltip:{backgroundColor:'#1a1d27',borderColor:'#2e3250',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8891b4',callbacks:{label:d=>`${d.dataset.label}: ${d.parsed.y.toFixed(2)}%`}}
+    },
+    scales:{
+      x:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10}}},
+      y:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10},callback:v=>v+'%'},min:0,
+         title:{display:true,text:'IPCA Acumulado no Ano (%)',color:'#8891b4',font:{size:10}}}
+    }
+  }});
+})();
+
+// ── ANALISTAS ────────────────────────────────────────────────
+// Price target vs current price — EQTL3 horizontal bar
+(function(){
+  
+  safeChart('an_targets',{type:'bar',data:{
+    labels:['XP Investimentos','BofA Securities','Safra','Consenso Bloomberg','Cotação Atual (12/ago)'],
+    datasets:[{
+      label:'Preço-Alvo EQTL3 (R$)',
+      data:[46.00,44.00,42.80,48.42,35.46],
+      backgroundColor:['rgba(79,142,247,.75)','rgba(46,204,113,.75)','rgba(241,196,15,.6)','rgba(155,89,182,.75)','rgba(231,76,60,.75)'],
+      borderColor:['#4f8ef7','#2ecc71','#f1c40f','#9b59b6','#e74c3c'],
+      borderWidth:1.5
+    }]
+  },
+  options:{responsive:true,maintainAspectRatio:true,indexAxis:'y',
+    plugins:{
+      legend:{display:false},
+      tooltip:{backgroundColor:'#1a1d27',borderColor:'#2e3250',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8891b4',callbacks:{label:d=>`R$ ${d.parsed.x.toFixed(2)}`}}
+    },
+    scales:{
+      x:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10},callback:v=>'R$'+v},min:25,max:55,
+         title:{display:true,text:'Preço (R$)',color:'#8891b4',font:{size:10}}},
+      y:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10}}}
+    }
+  }});
+})();
+
+// ── REGULATÓRIO ANEEL ────────────────────────────────────────
+
+// Cria gráfico de forma isolada: falha em um não derruba os demais,
+// e o erro aparece na própria página em vez de morrer silenciosamente.
+function safeChart(id,cfg){
+  var el=document.getElementById(id);
+  if(!el){ console.warn('[dash] canvas ausente:',id); return null; }
+  try{
+    var ch=new Chart(el,cfg);
+    CHARTS[id]={chart:ch,orig:{
+      labels:(cfg.data.labels||[]).slice(),
+      datasets:(cfg.data.datasets||[]).map(function(d){
+        return {label:d.label,data:(d.data||[]).slice()};
+      })
+    }};
+    return ch;
+  }catch(err){
+    console.error('[dash] falha no grafico',id,err);
+    var box=el.parentNode;
+    if(box){
+      el.style.display='none';
+      var w=document.createElement('div');
+      w.style.cssText='background:rgba(231,76,60,.12);border:1px solid rgba(231,76,60,.4);border-radius:8px;padding:10px 12px;font-size:11px;color:#e57373;line-height:1.5';
+      w.textContent='⚠ Gráfico "'+id+'" não pôde ser renderizado: '+err.message;
+      box.appendChild(w);
+    }
+    return null;
+  }
+}
+
+// Base por distribuidora (ordem do ranking = oficial ANEEL; valores h/interrup. = estimados)
+// of:true = DEC/FEC oficiais (release da companhia); of:false = estimado pela posição no ranking
+const REG_DIST=[
+  {n:'CPFL Santa Cruz',      g:'CPFL',       c:'#2ecc71', dec:5.0,  fec:2.8, of:false},
+  {n:'Neoenergia Cosern',    g:'Neoenergia', c:'#9b59b6', dec:5.5,  fec:3.0, of:false},
+  {n:'CPFL Piratininga',     g:'CPFL',       c:'#2ecc71', dec:6.5,  fec:3.5, of:false},
+  {n:'Copel Distribuição',   g:'Copel',      c:'#e84393', dec:7.17, fec:4.65,of:true},
+  {n:'Equatorial Pará',      g:'Equatorial', c:'#4f8ef7', dec:8.0,  fec:4.5, of:false},
+  {n:'Cemig Distribuição',   g:'Cemig',      c:'#16a085', dec:8.97, fec:5.14,of:true},
+  {n:'Light (RJ)',           g:'Light',      c:'#e74c3c', dec:9.0,  fec:5.0, of:false},
+  {n:'Neoenergia Coelba',    g:'Neoenergia', c:'#9b59b6', dec:9.5,  fec:4.8, of:false},
+  {n:'Equatorial Piauí',     g:'Equatorial', c:'#4f8ef7', dec:10.0, fec:5.2, of:false},
+  {n:'Energisa Sul-Sudeste', g:'Energisa',   c:'#f39c12', dec:10.5, fec:5.4, of:false},
+  {n:'Enel SP',              g:'Outros',     c:'#7f8c8d', dec:12.5, fec:6.2, of:false},
+  {n:'Energisa MS/DF',       g:'Energisa',   c:'#f39c12', dec:13.0, fec:6.5, of:false},
+  {n:'Equatorial Goiás',     g:'Equatorial', c:'#4f8ef7', dec:14.0, fec:7.0, of:false},
+  {n:'Equatorial CEEE (RS)', g:'Equatorial', c:'#4f8ef7', dec:16.0, fec:8.0, of:false}
+];
+const REG_DEC_NAC=9.30, REG_FEC_NAC=4.66;
+
+function regHBar(id,key,media,unidade,titulo){
+  const labels=REG_DIST.map(d=>d.of?'★ '+d.n:d.n);
+  const vals=REG_DIST.map(d=>d[key]);
+  safeChart(id,{type:'bar',data:{
+    labels,
+    datasets:[
+      {label:key.toUpperCase()+' ('+unidade+')',data:vals,
+       backgroundColor:REG_DIST.map(d=>d.c+'B3'),borderColor:REG_DIST.map(d=>d.c),borderWidth:1.5}
+    ]
+  },options:{
+    responsive:true,maintainAspectRatio:true,indexAxis:'y',
+    plugins:{
+      legend:{labels:{color:'#8891b4',font:{size:10},boxWidth:12}},
+      tooltip:{backgroundColor:'#1a1d27',borderColor:'#2e3250',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8891b4',
+        callbacks:{label:function(d){
+          if(d.datasetIndex===1) return 'Média nacional: '+media.toFixed(2);
+          var reg=REG_DIST[d.dataIndex];
+          var dif=((d.parsed.x-media)/media*100).toFixed(0);
+          return [reg.g+' · '+d.parsed.x+' '+unidade,
+                  (d.parsed.x<media?'▼ ':'▲ ')+Math.abs(dif)+'% vs. média',
+                  reg.of?'★ valor oficial (release)':'≈ estimado pelo ranking'];
+        }}}
+    },
+    scales:{
+      x:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10}},min:0,
+         title:{display:true,text:titulo,color:'#8891b4',font:{size:10}}},
+      y:{grid:{display:false},ticks:{color:'#8891b4',font:{size:9.5}}}
+    }
+  }});
+}
+regHBar('reg_dec','dec',REG_DEC_NAC,'h','DEC (horas/ano por UC) — menor = melhor');
+regHBar('reg_fec','fec',REG_FEC_NAC,'int.','FEC (interrupções/ano por UC) — menor = melhor');
+
+// Série histórica nacional (DADOS OFICIAIS ANEEL)
+(function(){
+  var anos=['2021','2022','2023','2024','2025'];
+  safeChart('reg_dec_hist',{type:'line',data:{labels:anos,datasets:[{
+    label:'DEC nacional (h/ano)',data:[11.78,10.93,10.42,10.24,9.30],
+    borderColor:'#f1c40f',backgroundColor:'rgba(241,196,15,.15)',fill:true,tension:.3,
+    pointBackgroundColor:'#f1c40f',pointRadius:4
+  }]},options:{...opts('horas/ano',false),
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'#1a1d27',borderColor:'#2e3250',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8891b4',
+      callbacks:{label:d=>d.parsed.y.toFixed(2)+' h/ano'}}}}});
+
+  safeChart('reg_fec_hist',{type:'line',data:{labels:anos,datasets:[{
+    label:'FEC nacional',data:[5.99,5.37,null,4.89,4.66],spanGaps:true,
+    borderColor:'#4f8ef7',backgroundColor:'rgba(79,142,247,.15)',fill:true,tension:.3,
+    pointBackgroundColor:'#4f8ef7',pointRadius:4
+  }]},options:{...opts('interrupções/ano',false),
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'#1a1d27',borderColor:'#2e3250',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8891b4',
+      callbacks:{label:d=>d.parsed.y.toFixed(2)+' interrupções/ano'}}}}});
+
+  safeChart('reg_comp',{type:'bar',data:{labels:['2024','2025'],datasets:[
+    {label:'Valor (R$ bi)',data:[1.122,1.002],backgroundColor:['rgba(231,76,60,.7)','rgba(46,204,113,.7)'],
+     borderColor:['#e74c3c','#2ecc71'],borderWidth:1.5,yAxisID:'y'},
+    {label:'Quantidade (milhões)',data:[27.3,21.6],type:'line',borderColor:'#f39c12',
+     backgroundColor:'#f39c12',pointRadius:5,fill:false,yAxisID:'y1',tension:0}
+  ]},options:{
+    responsive:true,maintainAspectRatio:true,
+    plugins:{legend:{labels:{color:'#8891b4',font:{size:10},boxWidth:12}},
+      tooltip:{backgroundColor:'#1a1d27',borderColor:'#2e3250',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8891b4'}},
+    scales:{
+      x:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:11}}},
+      y:{position:'left',grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10},callback:v=>'R$'+v.toFixed(1)+'bi'},min:0},
+      y1:{position:'right',grid:{display:false},ticks:{color:'#f39c12',font:{size:10},callback:v=>v+'M'},min:0}
+    }}});
+})();
+
+// Movimentação no ranking (DADOS OFICIAIS ANEEL 2025)
+(function(){
+  var labels=['CPFL\nPiratininga','Neoenergia\nCoelba (BA)','Equatorial\nPiauí','Equatorial\nPará','Energisa\nMS','Enel SP'];
+  var vals=[7,5,5,5,-7,-9];
+  safeChart('reg_mov',{type:'bar',data:{labels,datasets:[{
+    label:'Variação de posições',data:vals,
+    backgroundColor:vals.map(v=>v>0?'rgba(46,204,113,.75)':'rgba(231,76,60,.75)'),
+    borderColor:vals.map(v=>v>0?'#2ecc71':'#e74c3c'),borderWidth:1.5
+  }]},options:{
+    responsive:true,maintainAspectRatio:true,
+    plugins:{legend:{display:false},
+      tooltip:{backgroundColor:'#1a1d27',borderColor:'#2e3250',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8891b4',
+        callbacks:{label:d=>(d.parsed.y>0?'Subiu ':'Caiu ')+Math.abs(d.parsed.y)+' posições'}}},
+    scales:{
+      x:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:9.5}}},
+      y:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10},callback:v=>(v>0?'+':'')+v},
+         title:{display:true,text:'Posições ganhas (+) / perdidas (−)',color:'#8891b4',font:{size:10}}}
+    }}});
+})();
+
+// DEC médio e dispersão por grupo econômico
+(function(){
+  var grupos=['CPFL','Neoenergia','Copel','Equatorial','Cemig','Energisa','Light'];
+  var cores={CPFL:'#2ecc71',Neoenergia:'#9b59b6',Copel:'#e84393',Equatorial:'#4f8ef7',Cemig:'#16a085',Energisa:'#f39c12',Light:'#e74c3c'};
+  var agg=grupos.map(function(g){
+    var arr=REG_DIST.filter(d=>d.g===g).map(d=>d.dec);
+    return {g:g,med:arr.reduce((a,b)=>a+b,0)/arr.length,min:Math.min.apply(null,arr),max:Math.max.apply(null,arr)};
+  });
+
+  safeChart('reg_grupo',{type:'bar',data:{labels:grupos,datasets:[
+    {label:'DEC médio do grupo (h/ano)',data:agg.map(a=>+a.med.toFixed(1)),
+     backgroundColor:grupos.map(g=>cores[g]+'B3'),borderColor:grupos.map(g=>cores[g]),borderWidth:1.5}
+  ]},options:{
+    responsive:true,maintainAspectRatio:true,
+    plugins:{legend:{labels:{color:'#8891b4',font:{size:10},boxWidth:12}},
+      tooltip:{backgroundColor:'#1a1d27',borderColor:'#2e3250',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8891b4'}},
+    scales:{
+      x:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10}}},
+      y:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10},callback:v=>v+'h'},min:0,
+         title:{display:true,text:'DEC médio (h/ano)',color:'#8891b4',font:{size:10}}}
+    }}});
+
+  safeChart('reg_disp',{type:'bar',data:{labels:grupos,datasets:[
+    {label:'Melhor ativo (menor DEC)',data:agg.map(a=>a.min),
+     backgroundColor:'rgba(46,204,113,.75)',borderColor:'#2ecc71',borderWidth:1.5},
+    {label:'Pior ativo (maior DEC)',data:agg.map(a=>a.max),
+     backgroundColor:'rgba(231,76,60,.75)',borderColor:'#e74c3c',borderWidth:1.5}
+  ]},options:{
+    responsive:true,maintainAspectRatio:true,
+    plugins:{legend:{labels:{color:'#8891b4',font:{size:10},boxWidth:12}},
+      tooltip:{backgroundColor:'#1a1d27',borderColor:'#2e3250',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8891b4',
+        callbacks:{footer:function(items){
+          var a=agg[items[0].dataIndex];
+          return 'Amplitude: '+(a.max-a.min).toFixed(1)+'h';
+        }}}},
+    scales:{
+      x:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10}}},
+      y:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10},callback:v=>v+'h'},min:0,
+         title:{display:true,text:'DEC (h/ano)',color:'#8891b4',font:{size:10}}}
+    }}});
+})();
+
+// Reajustes tarifários aprovados 2025-2026
+(function(){
+  const labels=['Equatorial CEEE\n(2025)','Neoenergia Cosern\n(abr/26)','Cemig D\n(mai/26)','Equatorial Pará\n(ago/26)','Energisa Sul-SE\n(jul/26)','Light\n(mar/26)','Enel SP\n(jul/26)','Energisa MS\n(abr/26)','Equatorial Goiás\n(out/25)','Copel D\n(jun/26)'];
+  const vals=[4.67,5.40,6.50,6.94,7.23,8.59,10.18,12.11,18.50,20.51];
+  const ipca2025=4.25,ipca2026=3.39;
+  const colors=vals.map(v=>v>9?'rgba(231,76,60,.75)':v>5?'rgba(241,196,15,.75)':'rgba(46,204,113,.75)');
+  const borders=vals.map(v=>v>9?'#e74c3c':v>5?'#f1c40f':'#2ecc71');
+  safeChart('reg_reaj',{type:'bar',data:{
+    labels,
+    datasets:[
+      {label:'Reajuste aprovado (%)',data:vals,backgroundColor:colors,borderColor:borders,borderWidth:1.5,order:1},
+      {label:'IPCA 2025 (4,25%)',data:new Array(6).fill(ipca2025),type:'line',borderColor:'rgba(79,142,247,.7)',borderDash:[5,3],borderWidth:2,pointRadius:0,fill:false,order:0},
+      {label:'IPCA 2026 YTD (3,39%)',data:new Array(6).fill(ipca2026),type:'line',borderColor:'rgba(155,89,182,.7)',borderDash:[3,3],borderWidth:2,pointRadius:0,fill:false,order:0}
+    ]
+  },options:{
+    responsive:true,maintainAspectRatio:true,
+    plugins:{
+      legend:{labels:{color:'#8891b4',font:{size:10},boxWidth:12}},
+      tooltip:{backgroundColor:'#1a1d27',borderColor:'#2e3250',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8891b4',callbacks:{label:d=>`${d.dataset.label}: ${typeof d.parsed.y==='number'?d.parsed.y.toFixed(2)+'%':''}`}}
+    },
+    scales:{
+      x:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:9}}},
+      y:{grid:{color:'rgba(46,50,80,.35)'},ticks:{color:'#8891b4',font:{size:10},callback:v=>v+'%'},min:0,max:14,
+         title:{display:true,text:'Reajuste médio ao consumidor (%)',color:'#8891b4',font:{size:10}}}
+    }
+  }});
+})();
+
+// Navigation
+// Gráficos criados: devolve os painéis ao comportamento normal das abas
+restaurarPaineis();
+
+// ═══════════════ FILTRO GLOBAL DE EMPRESAS ═══════════════
+// Termos que identificam cada empresa em rótulos de gráfico, linhas de tabela e cards.
+// Cobre também as subsidiárias (ex.: "Equatorial CEEE", "CPFL Piratininga").
+const FILTRO_TERMOS={
+  EQTL:['equatorial','eqtl3','eqtl'],
+  CPFL:['cpfl','cpfe3'],
+  ENGI:['energisa','engi11'],
+  NEOE:['neoenergia','neoe3','cosern','coelba'],
+  LIGT:['light','ligt3'],
+  CMIG:['cemig','cmig4'],
+  CPLE:['copel','cple3']
+};
+let ATIVAS=new Set(META.ordem);
+
+// Retorna o código da empresa citada no texto, ou null se não houver nenhuma
+function empresaDoTexto(txt){
+  if(!txt) return null;
+  var t=txt.toLowerCase();
+  for(var i=0;i<META.ordem.length;i++){
+    var co=META.ordem[i];
+    var termos=FILTRO_TERMOS[co];
+    for(var j=0;j<termos.length;j++){ if(t.indexOf(termos[j])>=0) return co; }
+  }
+  return null;
+}
+
+function aplicarFiltro(){
+  // ---- 1. Gráficos ----
+  Object.keys(CHARTS).forEach(function(id){
+    var reg=CHARTS[id]; if(!reg||!reg.chart) return;
+    var ch=reg.chart, orig=reg.orig;
+
+    // Caso A: cada rótulo do eixo é uma empresa → remove as colunas filtradas
+    var coPorLabel=orig.labels.map(empresaDoTexto);
+    var temEmpresaNoEixo=coPorLabel.some(function(c){ return c!==null; });
+
+    if(temEmpresaNoEixo){
+      var manter=[];
+      coPorLabel.forEach(function(co,i){ if(co===null||ATIVAS.has(co)) manter.push(i); });
+      ch.data.labels=manter.map(i=>orig.labels[i]);
+      ch.data.datasets.forEach(function(ds,k){
+        var od=orig.datasets[k]; if(!od) return;
+        ds.data=manter.map(i=>od.data[i]);
+        // cores por ponto também precisam acompanhar
+        ['backgroundColor','borderColor'].forEach(function(prop){
+          if(Array.isArray(ds['__'+prop]||null)===false && Array.isArray(ds[prop]) && ds[prop].length===orig.labels.length){
+            ds['__'+prop]=ds[prop].slice();
+          }
+          if(Array.isArray(ds['__'+prop])) ds[prop]=manter.map(i=>ds['__'+prop][i]);
+        });
+      });
+      ch.data.datasets.forEach(d=>{ d.hidden=false; });
+    }else{
+      // Caso B: cada série é uma empresa → oculta as séries filtradas
+      ch.data.datasets.forEach(function(ds,k){
+        var od=orig.datasets[k]; if(!od) return;
+        var co=empresaDoTexto(od.label);
+        ds.hidden = (co!==null) && !ATIVAS.has(co);
+      });
+    }
+    try{ ch.update('none'); }catch(e){}
+  });
+
+  // ---- 2. Linhas de tabela ----
+  document.querySelectorAll('tbody tr').forEach(function(tr){
+    var co=empresaDoTexto(tr.textContent);
+    tr.classList.toggle('oculto-filtro', co!==null && !ATIVAS.has(co));
+  });
+
+  // ---- 3. Cards ----
+  document.querySelectorAll('.card').forEach(function(c){
+    var nome=c.querySelector('.card-name');
+    var co=empresaDoTexto(nome?nome.textContent:'');
+    c.classList.toggle('oculto-filtro', co!==null && !ATIVAS.has(co));
+  });
+  document.querySelectorAll('.lp-card').forEach(function(c){
+    var co=empresaDoTexto(c.textContent);
+    c.classList.toggle('oculto-filtro', co!==null && !ATIVAS.has(co));
+  });
+  // KPIs que citam empresa (ex.: cards de preço-alvo na aba Analistas).
+  // Ignora os que estão dentro de um painel de empresa, já controlado pelos botões.
+  document.querySelectorAll('.kpi').forEach(function(k){
+    if(k.closest('.co-panel')) return;
+    var co=empresaDoTexto(k.textContent);
+    k.classList.toggle('oculto-filtro', co!==null && !ATIVAS.has(co));
+  });
+
+  // ---- 4. Aba "Por Empresa": botões e painel selecionado ----
+  var visiveis=[];
+  document.querySelectorAll('.csb').forEach(function(b){
+    var co=b.getAttribute('data-co');
+    var ok=ATIVAS.has(co);
+    b.classList.toggle('oculto-filtro',!ok);
+    if(ok) visiveis.push(co);
+  });
+  var atualOk=false;
+  document.querySelectorAll('.csb').forEach(function(b){
+    if(b.classList.contains('active')&&ATIVAS.has(b.getAttribute('data-co'))) atualOk=true;
+  });
+  if(!atualOk&&visiveis.length){
+    var alvo=document.querySelector('.csb[data-co="'+visiveis[0]+'"]');
+    if(alvo) showCo(visiveis[0],alvo);
+  }
+
+  // ---- 5. Indicador ----
+  var info=document.getElementById('filtro-info');
+  if(info){
+    var n=ATIVAS.size, t=META.ordem.length;
+    info.textContent = n===t ? t+' de '+t+' empresas'
+                     : (n===0 ? 'nenhuma empresa selecionada' : n+' de '+t+' empresas — filtro ativo');
+    info.classList.toggle('ativo',n!==t);
+  }
+  // gráficos recém-exibidos precisam recalcular tamanho
+  var ativo=document.querySelector('.panel.active');
+  if(ativo) requestAnimationFrame(function(){ resizePanelCharts(ativo); });
+}
+
+function toggleEmpresa(co){
+  if(ATIVAS.has(co)) ATIVAS.delete(co); else ATIVAS.add(co);
+  var chip=document.querySelector('.fchip[data-co="'+co+'"]');
+  if(chip) chip.classList.toggle('on',ATIVAS.has(co));
+  aplicarFiltro();
+}
+function filtroTodas(){
+  ATIVAS=new Set(META.ordem);
+  document.querySelectorAll('.fchip').forEach(c=>c.classList.add('on'));
+  aplicarFiltro();
+}
+function filtroNenhuma(){
+  ATIVAS=new Set();
+  document.querySelectorAll('.fchip').forEach(c=>c.classList.remove('on'));
+  aplicarFiltro();
+}
+
+// Reforço: reajusta os gráficos ao trocar de aba
+function resizePanelCharts(panel){
+  if(!panel||!window.Chart||!Chart.getChart) return;
+  panel.querySelectorAll('canvas').forEach(function(cv){
+    var ch=Chart.getChart(cv);
+    if(ch){ try{ ch.resize(); ch.update('none'); }catch(e){} }
+  });
+}
+function showPanel(id,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  var p=document.getElementById('panel-'+id);
+  p.classList.add('active');
+  if(el)el.classList.add('active');else document.querySelector('.tab').classList.add('active');
+  requestAnimationFrame(function(){ resizePanelCharts(p); });
+}
+
+// ── LIVE DATA — sem tokens Claude ─────────────────────────────────────────
+
+async function fetchCotacoes(btn){
+  var TK='rGvmbVURtHb6uTQ9zMTaiH';
+  var BASE='https://brapi.dev/api/quote/';
+  // Plano free = 1 ativo/req → 3 chamadas paralelas
+  var TICKERS=['EQTL3','ENGI11','LIGT3','CMIG4','CPLE3'];
+  const orig=btn.innerHTML;
+  btn.disabled=true; btn.classList.add('loading'); btn.innerHTML='⏳ Buscando...';
+  const statusEl=document.getElementById('live-ts');
+  try{
+    var resps=await Promise.all(TICKERS.map(function(t){
+      return fetch(BASE+t+'?token='+TK)
+        .then(function(r){
+          if(!r.ok) return r.json().then(function(e){ throw new Error(t+' HTTP '+r.status+(e.message?' — '+e.message:'')); });
+          return r.json();
+        });
+    }));
+    // Normaliza: cada resposta tem results[0]
+    var results=resps.map(function(d){ return d.results&&d.results[0]||null; }).filter(Boolean);
+    if(!results.length) throw new Error('Sem dados retornados');
+    var d={results:results};
+
+    const COL={EQTL3:'var(--eq)',ENGI11:'var(--engi)',LIGT3:'var(--light)',NEOE3:'var(--neo)',CPFE3:'var(--cpfl)',CPFL3:'var(--cpfl)',CMIG4:'var(--cmig)',CPLE3:'var(--cple)'};
+    const STATUS={EQTL3:'Ativa',ENGI11:'Ativa',LIGT3:'Rec.Judicial',NEOE3:'OPA Iberdrola',CPFE3:'OPA State Grid',CMIG4:'Estatal MG',CPLE3:'Corporação'};
+
+    const grid=document.getElementById('live-prices-grid');
+    grid.innerHTML=d.results.map(q=>{
+      const up=(q.regularMarketChangePercent||0)>=0;
+      const pct=Math.abs(q.regularMarketChangePercent||0).toFixed(2);
+      const chg=(q.regularMarketChange||0).toFixed(2);
+      const vol=q.regularMarketVolume?(q.regularMarketVolume>=1e6?(q.regularMarketVolume/1e6).toFixed(1)+'M':(q.regularMarketVolume/1e3).toFixed(0)+'K'):'—';
+      const col=COL[q.symbol]||'var(--accent)';
+      const refDate=q.regularMarketTime?new Date(q.regularMarketTime*1000).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'';
+      const st=STATUS[q.symbol]||'';
+      return `<div class="lp-card" style="border-color:${col}44">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div class="lp-ticker" style="color:${col}">${q.symbol}</div>
+          ${st?`<span style="font-size:9px;color:var(--muted);background:var(--bg3);padding:1px 5px;border-radius:3px">${st}</span>`:''}
+        </div>
+        <div class="lp-name">${q.shortName||q.longName||''}</div>
+        <div class="lp-price" style="color:${col}">R$ ${(q.regularMarketPrice||0).toFixed(2)}</div>
+        <div class="lp-chg ${up?'up':'down'}">${up?'▲':'▼'} ${pct}% &nbsp;(${up?'+':'−'}R$${Math.abs(q.regularMarketChange||0).toFixed(2)})</div>
+        <div class="lp-vol">Vol: ${vol}${refDate?' · '+refDate:''}</div>
+      </div>`;
+    }).join('');
+
+    document.getElementById('live-prices-row').style.display='block';
+    const ts=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    statusEl.textContent=`📈 Cotações atualizadas ${ts} via brapi.dev`;
+    statusEl.style.color='var(--green)';
+  }catch(e){
+    statusEl.textContent=`❌ Cotações: ${e.message}`;
+    statusEl.style.color='var(--red)';
+  }
+  btn.disabled=false; btn.classList.remove('loading'); btn.innerHTML=orig;
+}
+
+async function fetchMacro(btn){
+  const orig=btn.innerHTML;
+  btn.disabled=true; btn.classList.add('loading'); btn.innerHTML='⏳ BCB...';
+  const statusEl=document.getElementById('live-ts');
+  try{
+    const base='https://api.bcb.gov.br/dados/serie/bcdata.sgs';
+    // Série 11 = Selic meta, 433 = IPCA mensal, 189 = IGPM mensal
+    // Para IPCA acum. 12m, buscamos os últimos 12 meses
+    const [selic,ipca,igpm,ipca12]=await Promise.all([
+      fetch(`${base}.11/dados/ultimos/1?formato=json`).then(r=>r.json()),
+      fetch(`${base}.433/dados/ultimos/1?formato=json`).then(r=>r.json()),
+      fetch(`${base}.189/dados/ultimos/1?formato=json`).then(r=>r.json()),
+      fetch(`${base}.433/dados/ultimos/12?formato=json`).then(r=>r.json()),
+    ]);
+
+    const sv=parseFloat(selic[0]?.valor||0);
+    const iv=parseFloat(ipca[0]?.valor||0);
+    const gv=parseFloat(igpm[0]?.valor||0);
+    const id=ipca[0]?.data||'';
+    const gd=igpm[0]?.data||'';
+
+    // IPCA acumulado 12 meses (produto dos fatores)
+    const ipca12acum=ipca12.reduce((acc,m)=>acc*(1+parseFloat(m.valor||0)/100),1);
+    const ipca12pct=((ipca12acum-1)*100).toFixed(2);
+
+    document.getElementById('lm-selic').textContent=sv.toFixed(2)+'% a.a.';
+    document.getElementById('lm-cdi').textContent=(sv-0.10).toFixed(2)+'% a.a.';
+    const ipEl=document.getElementById('lm-ipca');
+    ipEl.textContent=(iv>=0?'+':'')+iv.toFixed(2)+'% ('+id+')';
+    ipEl.style.color=iv<0?'var(--green)':iv>0.5?'var(--orange)':'var(--text)';
+    const gmEl=document.getElementById('lm-igpm');
+    gmEl.textContent=(gv>=0?'+':'')+gv.toFixed(2)+'% ('+gd+')';
+    gmEl.style.color=gv<0?'var(--green)':gv>1?'var(--red)':'var(--text)';
+    document.getElementById('lm-ipca12').textContent='+'+ipca12pct+'%';
+
+    const ts=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('lm-ts').textContent='Fonte: Banco Central do Brasil · '+ts;
+    document.getElementById('live-macro-row').style.display='block';
+    statusEl.textContent=`📊 Macro BCB atualizado ${ts}`;
+    statusEl.style.color='var(--green)';
+  }catch(e){
+    statusEl.textContent=`❌ BCB: ${e.message}`;
+    statusEl.style.color='var(--red)';
+  }
+  btn.disabled=false; btn.classList.remove('loading'); btn.innerHTML=orig;
+}
+
+function showCo(co,btn){
+  document.querySelectorAll('.co-panel').forEach(p=>p.style.display='none');
+  document.querySelectorAll('.csb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('co-'+co).style.display='block';
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
